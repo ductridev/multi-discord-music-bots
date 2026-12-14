@@ -234,3 +234,15 @@ test("fallback file is written into a missing parent directory", async () => {
     assert.deepEqual(JSON.parse(readFileSync(file, "utf-8")), { g7: "v7" });
     rmSync(root, { recursive: true, force: true });
 });
+
+test("file store initializes into a missing parent directory", async () => {
+    const root = mkdtempSync(join(tmpdir(), "jsonstore-"));
+    try {
+        const file = join(root, "data", "nodeSessions.json");
+        const store = new JSONStore(file);
+        await store.ensureLoaded();
+        assert.ok(existsSync(file), "store file created");
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});

@@ -87,6 +87,7 @@ export class JSONStore {
         } catch (error) {
             // If file missing or corrupted, create it
             console.warn(`[JSONStore] Failed to load ${this.filePath}, creating new store:`, error instanceof Error ? error.message : String(error));
+            await mkdir(dirname(this.filePath), { recursive: true });
             await writeFile(this.filePath, this.mapToJSON(this.data), "utf-8");
         }
     }
