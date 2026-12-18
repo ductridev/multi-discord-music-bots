@@ -113,7 +113,8 @@ export class JSONStore {
         this.redis.on("ready", () => void this.flushDirty());
         await this.redis.connect();
 
-        const match = `${keyPrefix}*`;
+        // Bot names contain brackets ("[1b] ..."), which SCAN reads as a glob character class.
+        const match = `${keyPrefix.replace(/[\\*?[\]]/g, '\\$&')}*`;
         let cursor = "0";
         let loaded = 0;
         do {
