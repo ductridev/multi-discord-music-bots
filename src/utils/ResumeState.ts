@@ -28,5 +28,9 @@ export async function restoreIdleVoice(
 		await player.connect();
 		return;
 	}
-	await node.updatePlayer({ guildId: player.guildId, playerOptions: { voice: { token, endpoint, sessionId, channelId } } });
+	const res = (await node.updatePlayer({ guildId: player.guildId, playerOptions: { voice: { token, endpoint, sessionId, channelId } } })) as unknown as
+		| { status?: number; message?: string }
+		| undefined;
+	// lavalink-client throws only on 404; other Lavalink errors come back as a response body.
+	if ((res?.status ?? 0) >= 400) throw new Error(`Lavalink rejected voice update (${res?.status}): ${res?.message ?? 'no message'}`);
 }

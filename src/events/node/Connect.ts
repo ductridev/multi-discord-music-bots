@@ -34,7 +34,11 @@ export default class Connect extends Event {
 		updateSession.set(`${node.id}-${this.client.childEnv.clientId}`, interval);
 
 		// Everything below sends REST calls; before `ready` they would target the previous session.
-		await this.waitForSession(node);
+		// If `ready` never arrives the socket closes and the next 'connect' reruns this handler.
+		if (!(await this.waitForSession(node, 30e3))) {
+			this.client.logger.warn(`[LAVALINK RESUME] Node ${node.id} sent no ready within 30s, skipping recovery until it reconnects`);
+			return;
+		}
 
 		// Lavalink-only restart: the bot stayed up, so its players are still in memory
 		// but stranded on the now-dead session. Recover them immediately on the fresh
@@ -346,6 +350,8 @@ export default class Connect extends Event {
 
 		for (const player of mine) {
 			if (liveGuilds.has(player.guildId)) continue;
+			// Destroyed or replaced while earlier players were awaited: a PATCH would recreate it on the node.
+			if (this.client.manager.players.get(player.guildId) !== player) continue;
 			const current = player.queue.current;
 			const guildId = player.guildId;
 			if (!current?.encoded) {
