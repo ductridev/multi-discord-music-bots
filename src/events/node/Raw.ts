@@ -13,6 +13,23 @@ export const SESSION_RESUME_TIMEOUT_S = 15 * 60;
  */
 export const STATS_WATCHDOG_MS = 185e3;
 
+/** Marks a socket whose `ready` handshake has arrived. Global symbol, so a hot reload keeps the mark. */
+const READY = Symbol.for('lavamusic.socketReady');
+
+function markReady(node: LavalinkNode): void {
+	const { socket } = node as unknown as { socket: Record<symbol, boolean> | null };
+	if (socket) socket[READY] = true;
+}
+
+/**
+ * Whether the node's current connection has its own session id. `node.sessionId` alone is not
+ * enough: after a reconnect it still holds the previous session until `ready` arrives.
+ */
+export function hasLiveSession(node: LavalinkNode): boolean {
+	const { socket } = node as unknown as { socket: Record<symbol, boolean> | null };
+	return !!node.sessionId && !!socket?.[READY];
+}
+
 type HeartbeatNode = {
 	nodeType?: string;
 	socket: { terminate(): void } | null;
@@ -67,12 +84,17 @@ export default class Raw extends Event {
 			if (node.connected && node.options.enablePingOnStatsCheck) (node as unknown as { heartBeat(): void }).heartBeat();
 			// On hot reload, connected nodes already received their 'ready' before this handler
 			// existed, so pin their live session now.
-			if (node.connected && node.sessionId) node.options.sessionId = node.sessionId;
+			if (node.connected && node.sessionId) {
+				node.options.sessionId = node.sessionId;
+				markReady(node);
+			}
 		}
 	}
 
 	public async run(node: LavalinkNode, payload: { op?: string; sessionId?: string }): Promise<void> {
 		if (payload?.op !== 'ready' || !payload.sessionId) return;
+
+		markReady(node);
 
 		// lavalink-client reconnects send Session-Id from options.sessionId only (set once at
 		// boot), never the live session, so every reconnect opened a new Lavalink session and

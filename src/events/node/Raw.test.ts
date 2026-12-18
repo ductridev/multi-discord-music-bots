@@ -1,6 +1,6 @@
 import { mock, test } from "node:test";
 import assert from "node:assert/strict";
-import Raw, { patchNodeHeartbeat, SESSION_RESUME_TIMEOUT_S, STATS_WATCHDOG_MS } from "./Raw";
+import Raw, { hasLiveSession, patchNodeHeartbeat, SESSION_RESUME_TIMEOUT_S, STATS_WATCHDOG_MS } from "./Raw";
 
 /** Node stand-in: records updateSession calls and the session id they targeted. */
 function fakeNode(opts: { connected?: boolean; sessionId?: string | null; optionsSessionId?: string } = {}) {
@@ -73,6 +73,20 @@ test("loading pins sessions of nodes that are already connected (hot reload)", (
 
     assert.equal(up.options.sessionId, "live-up");
     assert.equal(down.options.sessionId, "boot-down");
+});
+
+test("a reconnected node has no live session until its own ready arrives", async () => {
+    const { node } = fakeNode({ sessionId: "previous-id" });
+    const raw = new Raw(fakeClient(), "Raw.js");
+    Object.assign(node, { socket: {} }); // reconnect: new socket, old session id still set
+    assert.equal(hasLiveSession(node as any), false);
+
+    await raw.run(node as any, { op: "ready", sessionId: "new-id" });
+    node.sessionId = "new-id";
+    assert.equal(hasLiveSession(node as any), true);
+
+    Object.assign(node, { socket: {} });
+    assert.equal(hasLiveSession(node as any), false);
 });
 
 /** Node stand-in with lavalink-client's close() on the prototype, like the real class. */
