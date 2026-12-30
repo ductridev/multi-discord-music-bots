@@ -1,207 +1,117 @@
+import type { Player } from 'lavalink-client';
 import { activeBots } from '../../index';
+import type { Lavamusic } from '../../structures';
 import Logger from '../../structures/Logger';
-import type { PlayerControlDTO } from '../types';
+import type { Requester } from '../../types';
+import { countListeners } from '../../utils/database/openPlay';
+import { ApiError } from '../middleware/errors';
+import type { PlayerControlBody } from '../middleware/validation';
+import { dashboardSocket } from '../websocket/DashboardSocket';
 
 const logger = new Logger('PlayerController');
 
+function toPlayer(bot: Lavamusic, player: Player) {
+	const guild = bot.guilds.cache.get(player.guildId);
+	if (!guild) return null;
+
+	const channel = (id: string | null | undefined) => {
+		const found = id ? guild.channels.cache.get(id) : undefined;
+		return found ? { id: found.id, name: found.name } : null;
+	};
+
+	const track = player.queue.current;
+	const requester = track?.requester as Requester | undefined;
+	// A live stream has no length, Lavalink reports a huge number for it
+	const duration = track && !track.info.isStream ? (track.info.duration ?? 0) : 0;
+
+	return {
+		guildId: guild.id,
+		guildName: guild.name,
+		guildIcon: guild.iconURL({ extension: 'png', size: 128 }),
+		clientId: bot.childEnv.clientId,
+		botName: bot.childEnv.name,
+		voiceChannel: channel(player.voiceChannelId),
+		textChannel: channel(player.textChannelId),
+		listenerCount: countListeners(guild, player.voiceChannelId),
+		isPlaying: !!track,
+		isPaused: player.paused,
+		volume: player.volume,
+		loop: player.repeatMode,
+		autoplay: player.get<boolean>('autoplay') ?? false,
+		queueLength: player.queue.tracks.length,
+		currentTrack: track
+			? {
+					title: track.info.title,
+					author: track.info.author,
+					uri: track.info.uri,
+					thumbnail: track.info.artworkUrl ?? null,
+					duration,
+					position: duration ? Math.min(player.position, duration) : player.position,
+					isLive: track.info.isStream ?? false,
+					requestedBy: {
+						id: requester?.id ?? '',
+						username: requester?.username ?? 'Unknown',
+						avatar: requester?.avatarURL ?? null,
+					},
+				}
+			: null,
+	};
+}
+
+async function runAction(player: Player, { action, volume }: PlayerControlBody): Promise<void> {
+	switch (action) {
+		case 'pause':
+			if (!player.paused) await player.pause();
+			break;
+
+		case 'resume':
+			if (player.paused) await player.resume();
+			break;
+
+		case 'skip': {
+			// Same as the skip command: with nothing left to play, end the current track
+			const autoplay = player.get<boolean>('autoplay');
+			if (!autoplay && player.queue.tracks.length === 0) await player.stopPlaying(true, false);
+			else await player.skip(0, !autoplay);
+			break;
+		}
+
+		case 'stop':
+			// Mirror the embed STOP button (SetupButtons.ts): stop playback and
+			// clear the queue but stay in the voice channel. destroy() would leave.
+			// TrackEnd/QueueEnd delete the now-playing embed.
+			await player.stopPlaying(true, false);
+			break;
+
+		case 'volume':
+			await player.setVolume(volume!);
+			break;
+	}
+}
+
 export class PlayerController {
-	// Get all active players
-	static async getAllPlayers() {
-		try {
-			const players: any[] = [];
-
-			for (const bot of activeBots) {
-				if (!bot.manager) continue;
-
-				for (const [guildId, player] of bot.manager.players) {
-				const guild = bot.guilds.cache.get(guildId);
-				if (!guild) continue;
-
-				const voiceChannel = guild.channels.cache.get(player.voiceChannelId || '');
-				const textChannel = guild.channels.cache.get(player.textChannelId || '');
-
-				players.push({
-					guildId,
-					guildName: guild.name,
-					clientId: bot.childEnv.clientId,
-					botName: bot.childEnv.name || bot.user?.username || 'Unknown Bot',
-					voiceChannel: {
-						id: player.voiceChannelId || '',
-						name: voiceChannel?.name || 'Unknown Channel',
-					},
-					textChannel: {
-						id: player.textChannelId || '',
-						name: textChannel?.name || 'Unknown Channel',
-					},
-					currentTrack: player.queue.current ? {
-						title: player.queue.current.info.title,
-						author: player.queue.current.info.author,
-						duration: player.queue.current.info.duration,
-						position: player.position,
-						uri: player.queue.current.info.uri,
-						thumbnail: player.queue.current.info.artworkUrl,
-						requestedBy: {
-							id: (player.queue.current.requester as any)?.id || '',
-							username: (player.queue.current.requester as any)?.username || 'Unknown',
-							avatar: (player.queue.current.requester as any)?.avatar,
-						},
-					} : undefined,
-					queue: player.queue.tracks.map(track => ({
-						title: track.info.title,
-						author: track.info.author,
-						duration: track.info.duration,
-						uri: track.info.uri,
-						thumbnail: track.info.artworkUrl,
-						requestedBy: {
-							id: (track.requester as any)?.id || '',
-							username: (track.requester as any)?.username || 'Unknown',
-							avatar: (track.requester as any)?.avatar,
-						},
-					})),
-					volume: player.volume,
-					isPaused: player.paused,
-					isLooping: player.repeatMode !== 'off',
-					isAutoplay: false,
-					filters: [],
-				});
-				}
-			}
-
-			return { success: true, data: players };
-		} catch (error) {
-			logger.error('Failed to get all players:', error);
-			return { success: false, error: 'Failed to fetch players' };
-		}
+	// Get all players: the playing ones first, then by server name
+	static getAllPlayers() {
+		return activeBots
+			.flatMap(bot => [...(bot.manager?.players.values() ?? [])].map(player => toPlayer(bot, player)))
+			.filter(player => player !== null)
+			.sort((a, b) => Number(b.isPlaying) - Number(a.isPlaying) || a.guildName.localeCompare(b.guildName));
 	}
 
-	// Get player for specific guild
-	static async getPlayer(guildId: string) {
+	// Control the player of one bot in one guild
+	static async controlPlayer(guildId: string, control: PlayerControlBody) {
+		const bot = activeBots.find(({ childEnv }) => childEnv.clientId === control.clientId);
+		const player = bot?.manager?.getPlayer(guildId);
+		if (!bot || !player) throw new ApiError(404, 'This bot has no player in that server');
+
 		try {
-			// Find which bot is serving this guild
-			let targetBot = null;
-			let player = null;
-
-			for (const bot of activeBots) {
-				if (!bot.manager) continue;
-				const guildPlayer = bot.manager.getPlayer(guildId);
-				if (guildPlayer) {
-					targetBot = bot;
-					player = guildPlayer;
-					break;
-				}
-			}
-
-			if (!player || !targetBot) {
-				return { success: false, error: 'No active player in this guild' };
-			}
-
-			const guild = targetBot.guilds.cache.get(guildId);
-
-			return {
-				success: true,
-				data: {
-					guildId,
-					guildName: guild?.name,
-					clientId: targetBot.childEnv.clientId,
-					botName: targetBot.childEnv.name || targetBot.user?.username || 'Unknown Bot',
-					voiceChannel: player.voiceChannelId,
-					textChannel: player.textChannelId,
-					currentTrack: player.queue.current ? {
-						title: player.queue.current.info.title,
-						author: player.queue.current.info.author,
-						duration: player.queue.current.info.duration,
-						uri: player.queue.current.info.uri,
-						artworkUrl: player.queue.current.info.artworkUrl,
-						requester: player.queue.current.requester,
-					} : null,
-					queue: player.queue.tracks.map(track => ({
-						title: track.info.title,
-						author: track.info.author,
-						duration: track.info.duration,
-						uri: track.info.uri,
-						artworkUrl: track.info.artworkUrl,
-						requester: track.requester,
-					})),
-					volume: player.volume,
-					paused: player.paused,
-					position: player.position,
-					repeatMode: player.repeatMode,
-				},
-			};
+			await runAction(player, control);
 		} catch (error) {
-			logger.error(`Failed to get player for guild ${guildId}:`, error);
-			return { success: false, error: 'Failed to fetch player' };
+			logger.error(`Failed to ${control.action} the player in guild ${guildId}:`, error);
+			throw new ApiError(500, 'The music server did not accept the command. Please try again.');
 		}
-	}
 
-	// Control player
-	static async controlPlayer(guildId: string, control: PlayerControlDTO) {
-		try {
-			// Find the bot managing this guild
-			let targetBot = null;
-			let player = null;
-
-			for (const bot of activeBots) {
-				if (!bot.manager) continue;
-				const guildPlayer = bot.manager.getPlayer(guildId);
-				if (guildPlayer) {
-					targetBot = bot;
-					player = guildPlayer;
-					break;
-				}
-			}
-
-			if (!player || !targetBot) {
-				return { success: false, error: 'No active player in this guild' };
-			}
-
-			switch (control.action) {
-				case 'pause':
-					if (player.paused) {
-						player.resume();
-					} else {
-						player.pause();
-					}
-					logger.info(`Player ${player.paused ? 'paused' : 'resumed'} in guild ${guildId}`);
-					break;
-
-				case 'skip':
-					await player.skip();
-					logger.info(`Skipped track in guild ${guildId}`);
-					break;
-
-				case 'stop': {
-					// Mirror the embed STOP button (SetupButtons.ts): stop playback and
-					// clear the queue but stay in the voice channel. destroy() would leave.
-					// TrackEnd/QueueEnd delete the now-playing embed.
-					await player.stopPlaying(true, false);
-
-					logger.info(`Stopped player in guild ${guildId}`);
-					break;
-				}
-
-				case 'volume':
-					if (control.volume !== undefined) {
-						player.setVolume(control.volume);
-						logger.info(`Set volume to ${control.volume} in guild ${guildId}`);
-					}
-					break;
-
-				case 'seek':
-					if (control.position !== undefined) {
-						player.seek(control.position);
-						logger.info(`Seeked to ${control.position}ms in guild ${guildId}`);
-					}
-					break;
-
-				default:
-					return { success: false, error: 'Invalid action' };
-			}
-
-			return { success: true, message: `Action ${control.action} executed successfully` };
-		} catch (error) {
-			logger.error(`Failed to control player in guild ${guildId}:`, error);
-			return { success: false, error: 'Failed to control player' };
-		}
+		dashboardSocket.playersChanged(guildId, control.clientId);
+		return control.action === 'stop' ? null : toPlayer(bot, player);
 	}
 }

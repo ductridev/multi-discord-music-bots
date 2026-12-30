@@ -1,7 +1,7 @@
 import { ChannelType, TextChannel, type GuildMember, type VoiceState } from 'discord.js';
 import { Event, type Lavamusic } from '../../structures/index';
 import { T } from '../../structures/I18n';
-import { activeBots } from '../../index';
+import { activeBots, vcLocks } from '../../index';
 
 export default class VoiceStateUpdate extends Event {
 	constructor(client: Lavamusic, file: string) {
@@ -41,6 +41,23 @@ export default class VoiceStateUpdate extends Event {
 		// This allows bot to join other channels even when 247 mode is enabled
 		if (!botVoiceState?.channelId && !is247 && player) {
 			return player.destroy();
+		}
+
+		// Playback stopped on a dead voice connection and kept its queue (see TrackEnd): when a person
+		// comes in, join again for fresh voice data and go on.
+		const personEntered =
+			newState.channelId === relevantChannelId &&
+			oldState.channelId !== relevantChannelId &&
+			!newState.member?.user.bot;
+		if (personEntered && !player.queue.current && player.queue.tracks.length > 0) {
+			await vcLocks
+				.acquire(`guild:${guildId}`, async () => {
+					// Two people can come in at once.
+					if (player.queue.current || player.queue.tracks.length === 0) return;
+					await player.connect();
+					await player.play();
+				})
+				.catch(error => this.client.logger.error(`Failed to restart playback in guild ${guildId}:`, error));
 		}
 
 		let type: 'join' | 'leave' | 'move' | null = null;

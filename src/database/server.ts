@@ -1,17 +1,17 @@
-import { BotConfig, type Dj, type Guild, type Playlist, PrismaClient, type Role, type Setup, type Stay } from '@prisma/client';
+import { BotConfig, type Dj, type Guild, type Playlist, type Role, type Setup, type Stay } from '@prisma/client';
+import { prisma } from './prisma';
 import { DEFAULT_LOCALE } from '../structures/I18n';
 import Logger from '../structures/Logger';
 import { PlayerJson } from 'lavalink-client';
 
 export default class ServerData {
-	private prisma: PrismaClient;
+	private prisma = prisma;
 	private childEnv: BotConfig = {} as BotConfig;
 	public logger: Logger;
 	private static languageCache = new Map<string, string>();
 	private static setupCache = new Map<string, Setup | null>();
 
 	constructor(bot: BotConfig) {
-		this.prisma = new PrismaClient();
 		this.childEnv = bot;
 		this.logger = new Logger(bot.name);
 	}

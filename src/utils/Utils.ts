@@ -146,7 +146,7 @@ export class Utils {
 		const author = ctx instanceof CommandInteraction ? ctx.user : ctx.author;
 
 		const filter = (int: any): any => int.user.id === author?.id;
-		const collector = msg.createMessageComponentCollector({ filter, time: 60000 });
+		const collector = msg.createMessageComponentCollector({ filter, idle: 60000 });
 
 		collector.on('collect', async interaction => {
 			if (interaction.user.id !== author?.id) {

@@ -1,36 +1,19 @@
-import { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import { PlayerController } from '../controllers/PlayerController';
-import { authenticateJWT } from '../middleware/auth';
-import type { PlayerControlDTO } from '../types';
+import { recordAudit } from '../middleware/audit';
+import { guildParamsSchema, playerControlSchema } from '../middleware/validation';
 
+/** Session, request limit and CSRF token are checked in server.ts, for all routes below /api. */
 export async function playerRoutes(fastify: FastifyInstance) {
 	// Get all active players
-	fastify.get('/', { preHandler: [authenticateJWT] }, async (_request, reply) => {
-		const result = await PlayerController.getAllPlayers();
-		if (!result.success) {
-			return reply.status(500).send(result);
-		}
-		return reply.send(result);
-	});
-
-	// Get player for specific guild
-	fastify.get('/:guildId', { preHandler: [authenticateJWT] }, async (request, reply) => {
-		const { guildId } = request.params as { guildId: string };
-		const result = await PlayerController.getPlayer(guildId);
-		if (!result.success) {
-			return reply.status(404).send(result);
-		}
-		return reply.send(result);
-	});
+	fastify.get('/', async () => ({ success: true, data: PlayerController.getAllPlayers() }));
 
 	// Control player
-	fastify.post('/:guildId/control', { preHandler: [authenticateJWT] }, async (request, reply) => {
-		const { guildId } = request.params as { guildId: string };
-		const control = request.body as PlayerControlDTO;
-		const result = await PlayerController.controlPlayer(guildId, control);
-		if (!result.success) {
-			return reply.status(400).send(result);
-		}
-		return reply.send(result);
+	fastify.post('/:guildId/control', async request => {
+		const { guildId } = guildParamsSchema.parse(request.params);
+		const body = playerControlSchema.parse(request.body);
+		const player = await PlayerController.controlPlayer(guildId, body);
+		await recordAudit(request, `player.${body.action}`, guildId, body);
+		return { success: true, data: player };
 	});
 }

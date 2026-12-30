@@ -100,6 +100,12 @@ test('empty rooms do not count, unless there is nothing else', () => {
 	assert.equal(isThin(alone), true);
 });
 
+test('a newer row that says the room was empty is believed', () => {
+	const rows = [play('2026-05-01T10:00:00', 'a', { l: 2 }), play('2026-05-01T10:03:00', 'b', { l: 0 })];
+	assert.equal(computeWrapped(rows).plays, 2);
+	assert.equal(computeWrapped([rows[0], { ...rows[1], c: true }]).plays, 1);
+});
+
 test('skips and the longest session', () => {
 	const at = Date.parse('2026-05-01T10:03:00+07:00');
 	const stats = computeWrapped([

@@ -3,6 +3,7 @@ import type { Player } from 'lavalink-client';
 import Event from '../../structures/Event';
 import type Lavamusic from '../../structures/Lavamusic';
 import { hasPlayableQueue } from '../../utils/ResumeState';
+import { confirmOpenPlay } from '../../utils/database/openPlay';
 
 export default class PlayerUpdate extends Event {
 	constructor(client: Lavamusic, file: string) {
@@ -14,6 +15,7 @@ export default class PlayerUpdate extends Event {
 	public async run(oldPlayer: Player, newPlayer: Player): Promise<void> {
 		if (!newPlayer.options.customData) newPlayer.options.customData = {};
 		newPlayer.options.customData.botClientId = this.client.childEnv.clientId;
+		confirmOpenPlay(newPlayer);
 		const newPlayerData = newPlayer.toJSON();
 
 		const shouldSave =

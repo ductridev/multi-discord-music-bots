@@ -1,6 +1,7 @@
 import type { Player } from 'lavalink-client';
 import { Event, type Lavamusic } from '../../structures/index';
 import { VoiceStateHelper } from '../../utils/VoiceStateHelper';
+import { setOpenPlay, type OpenPlay } from '../../utils/database/openPlay';
 // import { VoiceBasedChannel } from 'discord.js';
 
 export default class PlayerCreate extends Event {
@@ -11,6 +12,15 @@ export default class PlayerCreate extends Event {
 	}
 
 	public async run(player: Player, _reason: string): Promise<void> {
+		// Before any await, while the store still holds the previous player: a restarted bot goes on
+		// with the play it left open instead of recording a second one.
+		const openPlay = this.client.playerSaver?.getPlayer(player.guildId)?.options?.customData?.openPlay as
+			| OpenPlay
+			| undefined;
+		if (openPlay?.context?.botId === this.client.childEnv.clientId) {
+			setOpenPlay(player, { ...openPlay, carried: true });
+		}
+
 		// Clear any existing timeouts for this guild (cleanup from previous session)
 		const listenerTimeout = this.client.timeoutListenersMap.get(player.guildId);
 		if (listenerTimeout) {

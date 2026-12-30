@@ -1,11 +1,12 @@
 import type { GuildMember, TextChannel, VoiceBasedChannel } from 'discord.js';
-import type { Player, Track, TrackStartEvent } from 'lavalink-client';
+import type { Player, Track, TrackEndEvent } from 'lavalink-client';
 import { Event, type Lavamusic } from '../../structures/index';
 import { updateSetup } from '../../utils/SetupSystem';
 import { T } from '../../structures/I18n';
 import { dashboardSocket } from '../../api/websocket/DashboardSocket';
-import { prisma } from '../../database/prisma';
 import { isTrackLoopReplay } from '../../utils/TrackLoop';
+import { finishPlay } from '../../utils/database/trackPlay';
+import { nextVoiceLoss } from '../../utils/functions/voiceLoss';
 
 export default class TrackEnd extends Event {
 	constructor(client: Lavamusic, file: string) {
@@ -14,7 +15,14 @@ export default class TrackEnd extends Event {
 		});
 	}
 
-	public async run(player: Player, track: Track | null, _payload: TrackStartEvent): Promise<void> {
+	public async run(player: Player, track: Track | null, payload: TrackEndEvent): Promise<void> {
+		// A voice reconnect sends the current track again, which first ends it as "replaced".
+		// That is still the same play. A stop that is followed by another track is a skip.
+		const current = player.queue.current?.info.identifier;
+		if (payload.reason !== 'replaced' || payload.track?.info.identifier !== current)
+			void finishPlay(this.client, player, payload.reason);
+		dashboardSocket.playersChanged(player.guildId, this.client.childEnv.clientId);
+
 		// Track loop replaying the same track: keep the message, trackStart will reuse it.
 		// lavalink-client has already advanced the queue by now, so a skip while looping
 		// leaves a different queue.current and the message is deleted below.
@@ -29,53 +37,28 @@ export default class TrackEnd extends Event {
 			this.client.liveLyricsService.handleTrackEnd(player.guildId);
 		}
 
-		// Emit player:end event to dashboard
-		dashboardSocket.emitPlayerEnd({
-			guildId: player.guildId,
-			clientId: this.client.childEnv.clientId,
-		});
+		// Save player queue
+		await player.queue.utils.save();
 
-		// Update TrackPlay with endedAt and final listener count
-		const currentTrackPlayDbId = player.options.customData?.currentTrackPlayDbId as string | undefined;
-		if (currentTrackPlayDbId) {
+		const voiceLoss = nextVoiceLoss(payload.reason, player.get<number | undefined>('voiceLosses'));
+		player.set('voiceLosses', voiceLoss.losses);
+		if (voiceLoss.action !== 'none') {
+			this.client.logger.warn(`Dead voice connection in guild ${player.guildId}, next step: ${voiceLoss.action}`);
 			try {
-				// Get final listener count
-				const guild = this.client.guilds.cache.get(player.guildId);
-				let finalListenerCount = 0;
-				if (guild && player.voiceChannelId) {
-					const voiceChannel = guild.channels.cache.get(player.voiceChannelId);
-					if (voiceChannel && 'members' in voiceChannel) {
-						const members = voiceChannel.members as Map<string, { user: { bot: boolean } }>;
-						finalListenerCount = [...members.values()].filter((m) => !m.user.bot).length;
-					}
-				}
-
-				// Update the TrackPlay record with endedAt using the MongoDB _id
-				await prisma.trackPlay.update({
-					where: { id: currentTrackPlayDbId },
-					data: {
-						endedAt: new Date(),
-						listenerCount: finalListenerCount, // Update with final listener count
-					},
-				});
-
-				// Clear the currentTrackPlayDbId from customData
-				if (player.options.customData) {
-					delete player.options.customData.currentTrackPlayDbId;
+				if (voiceLoss.action === 'reconnect') {
+					// Joining the same channel again makes Discord send fresh voice data.
+					await player.connect();
+				} else {
+					// stopPlaying only stops when no track is left, so QueueEnd puts these back.
+					player.set('keptQueue', [player.queue.current, ...player.queue.tracks].filter(Boolean));
+					await player.stopPlaying(true, false);
 				}
 			} catch (error) {
-				this.client.logger.error('Failed to update TrackPlay end time:', error);
+				this.client.logger.error(`Voice recovery failed in guild ${player.guildId}:`, error);
 			}
 		}
 
-		if (loopReplay) {
-			// Still save player queue
-			await player.queue.utils.save();
-			return;
-		}
-
-		// Save player queue
-		await player.queue.utils.save();
+		if (loopReplay) return;
 
 		const guild = this.client.guilds.cache.get(player.guildId);
 		if (!guild) return;

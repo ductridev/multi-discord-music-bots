@@ -1,10 +1,12 @@
 import type { TextChannel } from 'discord.js';
-import type { Player, Track, TrackStartEvent } from 'lavalink-client';
+import type { Player, Track, TrackEndEvent, TrackExceptionEvent, TrackStuckEvent, UnresolvedTrack } from 'lavalink-client';
 import { Event, type Lavamusic } from '../../structures/index';
 import { deleteNowPlayingMessage } from '../../utils/NowPlayingMessage';
 import { updateSetup } from '../../utils/SetupSystem';
 import { T } from '../../structures/I18n';
 import { PeriodicMessageSystem } from '../../utils/PeriodicMessageSystem';
+import { dashboardSocket } from '../../api/websocket/DashboardSocket';
+import { finishPlay } from '../../utils/database/trackPlay';
 
 export default class QueueEnd extends Event {
 	constructor(client: Lavamusic, file: string) {
@@ -13,7 +15,31 @@ export default class QueueEnd extends Event {
 		});
 	}
 
-	public async run(player: Player, _track: Track | null, _payload: TrackStartEvent): Promise<void> {
+	public async run(
+		player: Player,
+		_track: Track | null,
+		payload: TrackEndEvent | TrackStuckEvent | TrackExceptionEvent,
+	): Promise<void> {
+		// The last track of a queue ends with this event instead of trackEnd.
+		const reason = 'reason' in payload ? payload.reason : 'finished';
+		const keptQueue = player.get<(Track | UnresolvedTrack)[] | undefined>('keptQueue');
+		void finishPlay(this.client, player, keptQueue ? 'cleanup' : reason);
+		dashboardSocket.playersChanged(player.guildId, this.client.childEnv.clientId);
+
+		// The voice connection was dead during the last track; without a new one the next song is silent too.
+		if (reason === 'cleanup') {
+			player.connect().catch(error =>
+				this.client.logger.error(`Voice recovery failed in guild ${player.guildId}:`, error),
+			);
+		}
+
+		// TrackEnd stopped a player whose voice connection stayed dead. Keep its queue for the moment
+		// somebody joins again (see VoiceStateUpdate).
+		if (keptQueue) {
+			player.set('keptQueue', undefined);
+			player.queue.tracks.unshift(...keptQueue);
+		}
+
 		const guild = this.client.guilds.cache.get(player.guildId);
 		if (!guild) return;
 
@@ -54,7 +80,7 @@ export default class QueueEnd extends Event {
 
 		const is247 = await this.client.db.get_247(this.client.childEnv.clientId, player.guildId);
 
-		if (player.queue.tracks.length <= 0) {
+		if (keptQueue || player.queue.tracks.length <= 0) {
 			if (!this.client.timeoutListenersMap.has(player.guildId) && !this.client.timeoutSongsMap.has(player.guildId) && !is247) {
 				const channel = this.client.channels.cache.get(player.textChannelId!);
 				const locale = await this.client.db.getLanguage(player.guildId);
