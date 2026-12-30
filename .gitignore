@@ -529,6 +529,7 @@ FodyWeavers.xsd
 *.sln.iml
 
 # Lavamusic
+/backups/
 playerData*.json
 playerData*.json.bak
 .env.server
@@ -539,5 +540,6 @@ Lavalink/Lavalink.jar
 prisma/migrations
 prisma/lavamusic.db
 package-lock.json
+!dashboard/package-lock.json
 pnpm-lock.yaml
 prisma/bots.json

@@ -1,25 +1,23 @@
-import { Server as SocketIOServer, Socket } from 'socket.io';
-import { Server as HTTPServer } from 'node:http';
+import { Server as SocketIOServer } from 'socket.io';
+import type { Server as HTTPServer } from 'node:http';
 import Logger from '../../structures/Logger';
-import type {
-	BotStatusPayload,
-	BotStatsPayload,
-	PlayerStartPayload,
-	PlayerEndPayload,
-	GuildJoinPayload,
-	GuildLeavePayload,
-	ErrorPayload,
-} from '../types';
 
+/**
+ * Tells open dashboards that something changed. Events carry ids only; the browser then loads
+ * the data through the API.
+ */
 export class DashboardSocketManager {
 	private io: SocketIOServer | null = null;
-	private logger: Logger;
+	private logger = new Logger('DashboardSocket');
 
-	constructor() {
-		this.logger = new Logger('DashboardSocket');
-	}
-
-	public initialize(server: HTTPServer, corsOrigin: string): void {
+	/**
+	 * @param isAuthorized Decides from the Cookie header whether a client may connect.
+	 */
+	public initialize(
+		server: HTTPServer,
+		corsOrigin: string[],
+		isAuthorized: (cookieHeader: string | undefined) => Promise<boolean>,
+	): void {
 		this.io = new SocketIOServer(server, {
 			cors: {
 				origin: corsOrigin,
@@ -31,65 +29,33 @@ export class DashboardSocketManager {
 			allowUpgrades: true, // Allow upgrading from polling to websocket
 			pingTimeout: 60000, // Increase ping timeout for stability
 			pingInterval: 25000, // Ping every 25 seconds
-		});
-
-		this.io.on('connection', (socket: Socket) => {
-			this.logger.info(`Client connected: ${socket.id}`);
-
-			socket.on('disconnect', () => {
-				this.logger.info(`Client disconnected: ${socket.id}`);
-			});
-
-			// Handle authentication
-			socket.on('authenticate', (_token: string) => {
-				// TODO: Verify JWT token
-				this.logger.info(`Client authenticated: ${socket.id}`);
-				socket.emit('authenticated', { success: true });
-			});
+			maxHttpBufferSize: 10_000, // Clients send nothing but protocol packets
+			allowRequest: (request, callback) => {
+				isAuthorized(request.headers.cookie).then(
+					authorized => callback(authorized ? null : 'Not signed in', authorized),
+					() => callback('Could not check the session', false),
+				);
+			},
 		});
 
 		this.logger.success('WebSocket server initialized');
 	}
 
-	// Bot Events
-	public emitBotStatus(payload: BotStatusPayload): void {
-		this.io?.emit('bot:status', payload);
+	/** A player in this guild started, stopped or changed. */
+	public playersChanged(guildId: string, clientId: string): void {
+		this.io?.emit('players:changed', { guildId, clientId });
 	}
 
-	public emitBotStats(payload: BotStatsPayload): void {
-		this.io?.emit('bot:stats', payload);
+	/** A bot went online or offline, or its settings or servers changed. */
+	public botsChanged(clientId: string): void {
+		this.io?.emit('bots:changed', { clientId });
 	}
 
-	// Player Events
-	public emitPlayerStart(payload: PlayerStartPayload): void {
-		this.io?.emit('player:start', payload);
-	}
-
-	public emitPlayerEnd(payload: PlayerEndPayload): void {
-		this.io?.emit('player:end', payload);
-	}
-
-	// Guild Events
-	public emitGuildJoin(payload: GuildJoinPayload): void {
-		this.io?.emit('guild:join', payload);
-	}
-
-	public emitGuildLeave(payload: GuildLeavePayload): void {
-		this.io?.emit('guild:leave', payload);
-	}
-
-	// Error Events
-	public emitError(payload: ErrorPayload): void {
-		this.io?.emit('error', payload);
-	}
-
-	// Stats Update Event
-	public emitStatsUpdate(data: any): void {
-		this.io?.emit('stats:update', data);
-	}
-
-	public getIO(): SocketIOServer | null {
-		return this.io;
+	/** Disconnects every client. The HTTP server is closed by its owner. */
+	public close(): void {
+		this.io?.disconnectSockets(true);
+		this.io?.engine.close();
+		this.io = null;
 	}
 }
 

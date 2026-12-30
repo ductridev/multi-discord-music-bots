@@ -1,174 +1,82 @@
 "use client";
 
-import { useDashboardStore } from "@/store/dashboard";
-import { api } from "@/lib/api";
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, LogOut, User } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { LogOut } from "lucide-react";
 import { toast } from "sonner";
-import { useState, useRef, useEffect, useCallback } from "react";
-import Image from "next/image";
+import { api } from "@/lib/api";
+import { useDashboardStore } from "@/store/dashboard";
+import { Avatar, avatarUrl } from "@/components/ui/Avatar";
+import { Button } from "@/components/ui/Button";
+import { MobileNav } from "./MobileNav";
+
+function ConnectionState() {
+  const connected = useDashboardStore((state) => state.socketConnected);
+
+  return (
+    <div role="status" className="min-w-0 text-xs text-ink-muted">
+      {connected ? (
+        <span className="flex items-center gap-1.5">
+          <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
+          Live
+        </span>
+      ) : (
+        // Shown late, so that a normal page load does not flash a warning.
+        <span className="flex animate-appear-late items-center gap-1.5">
+          <span className="size-2 shrink-0 rounded-full border-2 border-warning" aria-hidden="true" />
+          <span className="truncate">
+            Live updates off<span className="hidden sm:inline">, lists refresh within 30 s</span>
+          </span>
+        </span>
+      )}
+    </div>
+  );
+}
 
 export function Header() {
   const router = useRouter();
-  const { user, setUser, toggleSidebar, sidebarOpen } = useDashboardStore();
-  const [showUserMenu, setShowUserMenu] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const queryClient = useQueryClient();
+  const user = useDashboardStore((state) => state.user);
+  const setUser = useDashboardStore((state) => state.setUser);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     try {
       await api.logout();
-      setUser(null);
-      toast.success("Logged out successfully");
-      router.push("/login");
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to logout";
-      toast.error(message);
+    } catch {
+      toast.warning("Logged out here, but the server did not confirm it");
     }
-  };
-
-  // Close menu on Escape key
-  const handleKeyDown = useCallback((event: KeyboardEvent) => {
-    if (event.key === "Escape" && showUserMenu) {
-      setShowUserMenu(false);
-      menuButtonRef.current?.focus();
-    }
-  }, [showUserMenu]);
-
-  // Handle click outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setShowUserMenu(false);
-      }
-    };
-
-    if (showUserMenu) {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("keydown", handleKeyDown);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [showUserMenu, handleKeyDown]);
-
-  const getRoleBadgeColor = (role: string) => {
-    switch (role) {
-      case "owner":
-        return "bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-800 border border-amber-200";
-      case "admin":
-        return "bg-blue-100 text-blue-800";
-      case "moderator":
-        return "bg-green-100 text-green-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
-  const getRoleDisplayText = (role: string) => {
-    return role === "owner" ? "PREMIUM" : role.toUpperCase();
+    setUser(null);
+    queryClient.clear();
+    router.replace("/login");
   };
 
   return (
-    <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
-      {/* Left side - Mobile menu button */}
-      <div className="flex items-center gap-4">
-        <button
-          onClick={toggleSidebar}
-          className="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          aria-label="Toggle menu"
-          aria-expanded={sidebarOpen}
-          aria-controls="sidebar"
-        >
-          <Menu className="w-6 h-6 text-gray-600" />
-        </button>
-      </div>
-
-      {/* Right side - User menu */}
-      <div className="relative" ref={menuRef}>
-        <button
-          ref={menuButtonRef}
-          onClick={() => setShowUserMenu(!showUserMenu)}
-          className="flex items-center gap-3 hover:bg-gray-50 px-3 py-2 rounded-lg transition-colors"
-          aria-label="User menu"
-          aria-haspopup="menu"
-          aria-expanded={showUserMenu}
-        >
-          {user?.avatar ? (
-            <Image
-              src={`https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png?size=64`}
-              alt={user.username || "User"}
-              width={32}
-              height={32}
-              className="w-8 h-8 rounded-full"
-            />
-          ) : (
-            <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
-              <span className="text-white font-semibold text-sm">
-                {user?.username?.charAt(0).toUpperCase() || "U"}
-              </span>
-            </div>
-          )}
-          <div className="hidden md:block text-left">
-            <p className="text-sm font-medium text-gray-900">{user?.username}</p>
-            <p className="text-xs text-gray-600 capitalize">{user?.role}</p>
-          </div>
-        </button>
-
-        {/* Dropdown menu */}
-        {showUserMenu && (
-          <div
-            className="absolute right-0 mt-2 w-72 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20"
-            role="menu"
-            aria-label="User menu options"
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-surface px-4 md:px-6">
+      <MobileNav />
+      <div className="ml-auto flex min-w-0 items-center gap-2">
+        <ConnectionState />
+        {user && (
+          <Link
+            href="/dashboard/profile"
+            aria-label={`Profile of ${user.username}`}
+            className="flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-lg px-1 text-sm text-ink transition-colors hover:bg-surface-muted sm:px-2"
           >
-            {/* User info */}
-            <div className="px-4 py-3 border-b border-gray-200">
-              <p className="text-sm font-medium text-gray-900">{user?.username}</p>
-              <p className="text-xs text-gray-700 font-medium">ID: {user?.discordId}</p>
-              <span
-                className={`inline-block mt-2 px-2 py-1 rounded-md text-xs font-medium ${getRoleBadgeColor(
-                  user?.role || "user"
-                )}`}
-              >
-                {getRoleDisplayText(user?.role || "user")}
-              </span>
-            </div>
-
-            {/* Managed bots */}
-            {user?.managedBots && user.managedBots.length > 0 && (
-              <div className="px-4 py-3 border-b border-gray-200">
-                <p className="text-xs font-medium text-gray-700 mb-2">Managed Bots</p>
-                <p className="text-sm text-gray-600">{user.managedBots.length} bot(s)</p>
-              </div>
-            )}
-
-            {/* Menu items */}
-            <div className="py-2" role="group">
-              <button
-                onClick={() => {
-                  setShowUserMenu(false);
-                  router.push("/dashboard/profile");
-                }}
-                className="w-full flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                role="menuitem"
-              >
-                <User className="w-4 h-4" />
-                Profile Settings
-              </button>
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                role="menuitem"
-              >
-                <LogOut className="w-4 h-4" />
-                Logout
-              </button>
-            </div>
-          </div>
+            <Avatar
+              src={avatarUrl(user.discordId, user.avatar)}
+              name={user.username}
+              size={28}
+            />
+            <span className="hidden max-w-40 truncate sm:block">{user.username}</span>
+          </Link>
         )}
+        <Button variant="ghost" className="shrink-0 px-2 sm:px-3" disabled={loggingOut} onClick={handleLogout}>
+          <LogOut className="size-4" aria-hidden="true" />
+          <span className="sr-only sm:not-sr-only">Log out</span>
+        </Button>
       </div>
     </header>
   );

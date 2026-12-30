@@ -19,15 +19,23 @@ const antiCrash: BotPlugin = {
 				process.exit();
 			}
 		};
-		process.on('unhandledRejection', (_reason, _promise) => {
-			// client.logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
-		});
-		process.on('uncaughtException', _err => {
-			// client.logger.error('Uncaught Exception thrown:');
-		});
-		process.on('SIGINT', handleExit);
-		process.on('SIGTERM', handleExit);
-		process.on('SIGQUIT', handleExit);
+		client.processListeners = [
+			['unhandledRejection', () => {
+				// client.logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
+			}],
+			['uncaughtException', () => {
+				// client.logger.error('Uncaught Exception thrown:');
+			}],
+			['SIGINT', handleExit],
+			['SIGTERM', handleExit],
+			['SIGQUIT', handleExit],
+		];
+		for (const [event, listener] of client.processListeners) process.on(event, listener);
+	},
+	// Removes the listeners of this bot only; those of the other bots stay in place
+	shutdown: (client: Lavamusic) => {
+		for (const [event, listener] of client.processListeners) process.off(event, listener);
+		client.processListeners = [];
 	},
 };
 

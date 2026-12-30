@@ -1,153 +1,85 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { CircleAlert, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { takeLogin } from "@/lib/discordLogin";
 import { useDashboardStore } from "@/store/dashboard";
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { buttonClass } from "@/components/ui/Button";
 
-// Type guard for API error response
-function isApiError(error: unknown): error is { response?: { data?: { error?: string }; status?: number }; request?: unknown; message?: string } {
-    return typeof error === "object" && error !== null;
-}
+function readCode(storedState: string | null) {
+  const params = new URLSearchParams(window.location.search);
 
-function CallbackContent() {
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const [error, setError] = useState<string | null>(null);
-    const { setUser } = useDashboardStore();
-
-    useEffect(() => {
-        const handleCallback = async () => {
-            const code = searchParams.get("code");
-            const state = searchParams.get("state");
-            const errorParam = searchParams.get("error");
-
-            if (errorParam) {
-                setError("Authentication failed");
-                setTimeout(() => {
-                    router.push("/login?error=" + errorParam);
-                }, 2000);
-                return;
-            }
-
-            // Validate OAuth state for CSRF protection
-            const storedState = sessionStorage.getItem("oauth_state");
-            if (!state || state !== storedState) {
-                setError("Invalid authentication state. Please try again.");
-                sessionStorage.removeItem("oauth_state");
-                setTimeout(() => {
-                    router.push("/login?error=invalid_state");
-                }, 2000);
-                return;
-            }
-            // Clear the used state
-            sessionStorage.removeItem("oauth_state");
-
-            if (!code) {
-                setError("No authorization code received");
-                setTimeout(() => {
-                    router.push("/login?error=no_code");
-                }, 2000);
-                return;
-            }
-
-            try {
-                // Exchange code for token
-                console.log("Attempting to exchange code for token...");
-                const response = await api.login(code);
-
-                // Store user in state
-                setUser(response.user);
-
-                // Show success message
-                toast.success(`Welcome back, ${response.user.username}!`);
-
-                // Redirect to dashboard
-                router.push("/dashboard");
-            } catch (err: unknown) {
-                console.error("Auth callback error:", err);
-                
-                // Extract detailed error message with proper type checking
-                let errorMessage = "Failed to authenticate";
-                
-                if (isApiError(err)) {
-                    if (err.response) {
-                        // Server responded with error
-                        errorMessage = err.response.data?.error || 
-                                       `Server error: ${err.response.status}`;
-                        console.error("Server error:", err.response.data);
-                    } else if (err.request) {
-                        // Request made but no response
-                        errorMessage = "No response from server. Is the API running?";
-                        console.error("No response received");
-                    } else if (err.message) {
-                        // Error setting up request
-                        errorMessage = err.message;
-                    }
-                }
-                
-                setError(errorMessage);
-                toast.error(errorMessage);
-
-                setTimeout(() => {
-                    router.push("/login?error=auth_failed");
-                }, 3000);
-            }
-        };
-
-        handleCallback();
-    }, [router, searchParams, setUser]);
-
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600">
-            <div className="bg-white rounded-2xl shadow-2xl p-12 max-w-md w-full text-center space-y-6">
-                {error ? (
-                    <>
-                        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto">
-                            <svg
-                                className="w-8 h-8 text-red-600"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M6 18L18 6M6 6l12 12"
-                                />
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 className="text-2xl font-bold text-gray-900">Authentication Failed</h2>
-                            <p className="text-gray-600 mt-2">{error}</p>
-                            <p className="text-sm text-gray-500 mt-4">Redirecting to login...</p>
-                        </div>
-                    </>
-                ) : (
-                    <>
-                        <Loader2 className="w-16 h-16 text-indigo-600 animate-spin mx-auto" />
-                        <div>
-                            <h2 className="text-2xl font-bold text-gray-900">Authenticating...</h2>
-                            <p className="text-gray-600 mt-2">Please wait while we sign you in</p>
-                        </div>
-                    </>
-                )}
-            </div>
-        </div>
+  if (params.has("error")) {
+    throw new Error(
+      params.get("error") === "access_denied"
+        ? "You did not allow access to your Discord account."
+        : "Discord could not complete the sign in."
     );
+  }
+
+  // Validate OAuth state for CSRF protection
+  const state = params.get("state");
+  if (!state || state !== storedState) {
+    throw new Error("This sign in link is not valid any more.");
+  }
+
+  const code = params.get("code");
+  if (!code) throw new Error("Discord did not send an authorization code.");
+
+  return code;
 }
 
 export default function AuthCallbackPage() {
-    return (
-        <Suspense fallback={
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600">
-                <Loader2 className="w-8 h-8 text-white animate-spin" />
-            </div>
-        }>
-            <CallbackContent />
-        </Suspense>
-    );
+  const router = useRouter();
+  const setUser = useDashboardStore((state) => state.setUser);
+  const started = useRef(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // The code and the state work only once, and strict mode runs effects twice.
+    if (started.current) return;
+    started.current = true;
+
+    const { state, wrappedPath } = takeLogin();
+    const signIn = async () => {
+      const code = readCode(state);
+      if (wrappedPath) {
+        await api.loginWrapped(code);
+        // A full load, because that page has its own Content-Security-Policy.
+        window.location.replace(wrappedPath);
+        return;
+      }
+      setUser(await api.login(code));
+      router.replace("/dashboard");
+    };
+    signIn().catch((reason: Error) => {
+      if (wrappedPath) window.location.replace(`${wrappedPath}&error=login`);
+      else setError(reason.message);
+    });
+  }, [router, setUser]);
+
+  return (
+    <main className="flex min-h-screen items-center justify-center p-4">
+      {error ? (
+        <div className="w-full max-w-sm rounded-xl border border-line bg-surface p-6 sm:p-8">
+          <CircleAlert className="size-8 text-danger" aria-hidden="true" />
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-ink">Sign in failed</h1>
+          <p role="alert" className="mt-1 text-sm break-words text-ink-muted">
+            {error}
+          </p>
+          <Link href="/login" className={buttonClass() + " mt-6 w-full"}>
+            Back to sign in
+          </Link>
+        </div>
+      ) : (
+        <div role="status" className="flex flex-col items-center gap-3 text-sm text-ink-muted">
+          <Loader2 className="size-8 animate-spin text-accent" aria-hidden="true" />
+          Signing you in
+        </div>
+      )}
+    </main>
+  );
 }

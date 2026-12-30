@@ -43,6 +43,104 @@
 			"description": "Informacje o bocie",
 			"content": "Informacje o bocie:\n- **System operacyjny**: {osInfo}\n- **Czas działania**: {osUptime}\n- **Nazwa hosta**: {osHostname}\n- **Architektura procesora**: {cpuInfo}\n- **Wykorzystanie procesora**: {cpuUsed}%\n- **Zużycie pamięci**: {memUsed} / {memTotal}\n- **Wersja Node**: {nodeVersion}\n- **Wersja Discord**: {discordJsVersion}\n- **Połączony z** {guilds} serwerami, {channels} kanałami i {users} użytkownikami\n- **Łącznie komend**: {commands}"
 		},
+		"wrapped": {
+			"description": "Twój rok w muzyce: top utwory, wykonawcy, godziny i więcej 🎁",
+			"options": {
+				"year": "Rok, na który chcesz spojrzeć wstecz"
+			},
+			"errors": {
+				"year": "Nie ma Wrapped dla tego roku. Wybierz rok od {from} do {to}.",
+				"closed": "Teraz żaden Wrapped nie jest dostępny. Następny otworzy się {date}."
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 Twój rok w muzyce",
+				"songs": "🎵 Twoje top utwory",
+				"artists": "🎤 Twoi top wykonawcy",
+				"months": "📅 Miesiąc po miesiącu",
+				"clock": "🕒 Kiedy słuchasz",
+				"habits": "🎧 Nawyki i ciekawostki"
+			},
+			"labels": {
+				"plays": "Odtworzone utwory",
+				"time": "Czas słuchania",
+				"songs": "Różne utwory",
+				"artists": "Różni wykonawcy",
+				"active_days": "Aktywne dni",
+				"streak": "Najdłuższa seria (dni)",
+				"place": "Miejsce wśród słuchaczy",
+				"biggest_day": "Najbardziej muzyczny dzień",
+				"session": "Najdłuższa sesja",
+				"top_song": "Utwór roku",
+				"top_artist": "Wykonawca roku",
+				"first_song": "Pierwszy utwór roku",
+				"fan": "Ranking fanów top utworu",
+				"repeat": "Najwięcej powtórek w jeden dzień",
+				"only_mine": "Utwory zamówione tylko przez Ciebie",
+				"by_hour": "Wg godzin, min (czas w Wietnamie)",
+				"by_weekday": "Wg dni tygodnia, w minutach",
+				"busiest_hour": "Ulubiona godzina",
+				"night": "W nocy (22:00 do 05:00)",
+				"weekend": "W weekendy",
+				"servers": "Serwery",
+				"this_server": "Odtworzone na tym serwerze",
+				"listeners": "Słuchacze (średnio)",
+				"skipped": "Zatrzymane w ciągu 30 s",
+				"alone": "Odtworzone w pustym pokoju",
+				"sources": "Źródła",
+				"bots": "Twoi DJ-e",
+				"crowd": "Największa publiczność",
+				"commands": "Użyte komendy",
+				"playlists": "Zapisane playlisty"
+			},
+			"updated": "Zaktualizowano {time}",
+			"open": "Otwórz w przeglądarce",
+			"minutes": "{n} min",
+			"place": "#{rank} z {total} (top {percent})",
+			"fan": "#{rank} z {total} osób, które go zamówiły",
+			"songs_of_artist": "utwory: {n}",
+			"playlists": "Playlisty: {lists} · Utwory: {songs}",
+			"notes": {
+				"none": "W {year} nie zamówiono od Ciebie żadnego utworu.",
+				"thin": "O Tobie jest jeszcze mało danych, więc ten Wrapped może być niedokładny. Korzystaj z bota częściej w {next}, a będzie lepszy!",
+				"empty_rooms": "Nie zarejestrowano słuchaczy Twoich utworów, więc liczone są wszystkie.",
+				"history": "Historia utworów zaczyna się {date}. Wcześniejszych utworów brakuje.",
+				"counting": "Liczy utwory zamówione przez Ciebie, na wszystkich serwerach i u wszystkich botów, do tej pory.",
+				"no_artists": "Nie znaleziono jeszcze wykonawców Twoich utworów.",
+				"artists_loading": "Wykonawcy znalezieni dla {percent} Twoich odtworzeń. Reszta wciąż się ładuje, spróbuj ponownie za kilka minut.",
+				"artists_coverage": "Wykonawcy znalezieni dla {percent} Twoich odtworzeń."
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 Nowicjusz",
+					"text": "Twoja historia z botem dopiero się zaczyna."
+				},
+				"night_owl": {
+					"name": "🦉 Nocny Marek",
+					"text": "Gdy inni śpią, Twoja playlista nie śpi."
+				},
+				"early_bird": {
+					"name": "🌅 Ranny Ptaszek",
+					"text": "Twój dzień zaczyna się od muzyki."
+				},
+				"repeater": {
+					"name": "🔁 Wierny Fan",
+					"text": "Gdy kochasz utwór, kochasz go naprawdę."
+				},
+				"explorer": {
+					"name": "🧭 Odkrywca",
+					"text": "Prawie nigdy nie puszczasz tego samego utworu dwa razy."
+				},
+				"weekender": {
+					"name": "🎉 Weekendowicz",
+					"text": "Sobota i niedziela należą do muzyki."
+				},
+				"all_rounder": {
+					"name": "🎶 Wszechstronny",
+					"text": "Każda pora, każdy nastrój, każdy utwór."
+				}
+			}
+		},
 		"about": {
 			"description": "Pokazuje informacje o bocie",
 			"fields": {

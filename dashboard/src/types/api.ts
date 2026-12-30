@@ -1,326 +1,232 @@
-// API Response wrapper
-export interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-  message?: string;
-  error?: string;
-}
-
-// User roles
-export type UserRole = "owner" | "admin" | "moderator" | "user";
-
-// Dashboard User
 export interface DashboardUser {
   id: string;
   discordId: string;
   username: string;
-  discriminator: string;
-  avatar?: string;
-  role: UserRole;
-  managedBots: string[];
-  createdAt: Date;
-  updatedAt: Date;
+  avatar: string | null;
+  role: string;
+  createdAt: string;
+  lastLogin: string;
 }
 
-// Bot Configuration
+// Bots
+export type BotStatus = "online" | "idle" | "dnd" | "invisible";
+
 export interface Bot {
   id: string;
   clientId: string;
-  token: string;
   name: string;
+  avatar: string | null;
   prefix: string;
-  color?: number;
-  emoji: {
-    success: string;
-    error: string;
-    warning: string;
-    info: string;
-    loading: string;
-  };
-  playing: string;
-  playingType: "PLAYING" | "WATCHING" | "LISTENING" | "STREAMING" | "COMPETING";
-  streamUrl?: string;
-  avatar?: string;
-  status?: "online" | "idle" | "dnd" | "invisible";
-  createdAt: Date;
-  updatedAt: Date;
-  // Runtime status (not in DB)
-  isOnline?: boolean;
-  uptime?: number;
-  guildCount?: number;
-  userCount?: number;
-}
-
-// Player state
-export interface Player {
-  guildId: string;
-  clientId: string;
-  botName: string;
-  voiceChannel: {
-    id: string;
-    name: string;
-  };
-  textChannel: {
-    id: string;
-    name: string;
-  };
-  currentTrack?: {
-    title: string;
-    author: string;
-    uri: string;
-    duration: number;
-    position: number;
-    thumbnail?: string;
-    requestedBy: {
-      id: string;
-      username: string;
-      avatar?: string;
-    };
-  };
-  queue: Array<{
-    title: string;
-    author: string;
-    uri: string;
-    duration: number;
-    thumbnail?: string;
-    requestedBy: {
-      id: string;
-      username: string;
-      avatar?: string;
-    };
-  }>;
-  volume: number;
-  isPaused: boolean;
-  isLooping: boolean;
-  isAutoplay: boolean;
-  filters: string[];
-}
-
-// Player control actions
-export type PlayerControlAction =
-  | { action: "pause" }
-  | { action: "resume" }
-  | { action: "skip" }
-  | { action: "stop" }
-  | { action: "volume"; value: number }
-  | { action: "seek"; position: number };
-
-// Statistics
-export interface StatsOverview {
-  totalBots: number;
-  totalGuilds: number;
-  totalUsers: number;
-  totalPlayers: number;
-  totalPlays: number;
-  uptime: number;
-  memory: number;
-  cpu: number;
-}
-
-export interface BotMetrics {
-  clientId: string;
-  name: string; // Backend returns 'name', not 'botName'
-  guildCount: number;
-  userCount: number; // Added missing field
-  playerCount: number;
-  memoryUsage?: number; // Made optional as backend might not always send
-  cpuUsage?: number; // Made optional as backend might not always send
-  latency?: number; // Made optional
-  ping?: number; // Backend sends 'ping'
-  uptime: number;
-}
-
-export interface BotStatsHistory {
-  id: string;
-  clientId: string;
-  timestamp: Date;
+  status: BotStatus;
+  activity: string | null;
+  activityType: number;
+  active: boolean;
+  messageContentIntent: boolean;
+  isOnline: boolean;
   guildCount: number;
   userCount: number;
   playerCount: number;
-  memoryUsage: number;
-  cpuUsage: number;
-  latency: number;
+  uptime: number; // seconds
+  ping: number | null;
+  createdAt: string;
 }
 
-export interface TopGuild {
+export interface CreateBotBody {
+  token: string;
+  prefix: string;
+  name?: string;
+  status?: BotStatus;
+  activity?: string;
+  activityType?: number;
+}
+
+export interface UpdateBotBody {
+  name?: string;
+  prefix?: string;
+  status?: BotStatus;
+  activity?: string;
+  activityType?: number;
+  messageContentIntent?: boolean;
+}
+
+// Players
+export interface Player {
   guildId: string;
   guildName: string;
-  playCount: number;
-  totalDuration: number;
-  lastPlayed: Date;
+  guildIcon: string | null;
+  clientId: string;
+  botName: string;
+  voiceChannel: { id: string; name: string } | null;
+  textChannel: { id: string; name: string } | null;
+  listenerCount: number;
+  isPlaying: boolean;
+  isPaused: boolean;
+  volume: number;
+  loop: "off" | "track" | "queue";
+  autoplay: boolean;
+  queueLength: number;
+  currentTrack: {
+    title: string;
+    author: string;
+    uri: string;
+    thumbnail: string | null;
+    duration: number; // ms
+    position: number; // ms
+    isLive: boolean;
+    requestedBy: { id: string; username: string; avatar: string | null };
+  } | null;
+}
+
+export type PlayerControlBody =
+  | { clientId: string; action: "pause" | "resume" | "skip" | "stop" }
+  | { clientId: string; action: "volume"; volume: number };
+
+// Statistics
+export type TimePeriod =
+  | "last_hour"
+  | "last_4_hours"
+  | "today"
+  | "yesterday"
+  | "last_24_hours"
+  | "last_7_days"
+  | "last_30_days"
+  | "all_time";
+
+export interface StatsQuery {
+  period: TimePeriod;
+  guildId?: string;
+}
+
+export interface Overview {
+  onlineBots: number;
+  totalBots: number;
+  totalServers: number;
+  totalMembers: number;
+  playingPlayers: number;
+  idlePlayers: number;
+  totalPlays: number;
+}
+
+export interface BotStat {
+  clientId: string;
+  name: string;
+  guildCount: number;
+  userCount: number;
+  playerCount: number;
+  uptime: number; // seconds
+  ping: number | null;
+}
+
+export interface ServerItem {
+  guildId: string;
+  guildName: string;
+  guildIcon: string | null;
+  memberCount: number;
+}
+
+export interface TimePoint {
+  timestamp: string;
+  value: number;
+}
+
+export interface SourceCount {
+  source: string;
+  count: number;
+}
+
+export interface HourPoint {
+  hour: number; // 0-23
+  seconds: number;
+}
+
+export interface WeekdayPoint {
+  weekday: number; // 1-7, Monday is 1
+  seconds: number;
 }
 
 export interface TopTrack {
+  title: string;
+  url: string;
+  source: string;
+  plays: number;
+  heard: number; // plays with somebody in the voice channel
+  seconds: number;
+}
+
+export interface TopRequester {
+  userId: string;
+  username: string | null;
+  avatar: string | null;
+  plays: number;
+  heard: number; // plays with somebody in the voice channel
+  seconds: number;
+}
+
+export interface CommandCount {
+  name: string;
+  count: number;
+}
+
+export interface TopServer {
+  guildId: string;
+  guildName: string | null;
+  plays: number;
+  heard: number; // plays with somebody in the voice channel
+  seconds: number;
+}
+
+// Wrapped
+export interface WrappedSong {
   url: string;
   title: string;
-  author: string;
-  playCount: number;
-  totalDuration: number;
-  lastPlayed: Date;
+  plays: number;
+  seconds: number;
+  image: string | null;
 }
 
-// Audit Log
-export interface AuditLog {
-  id: string;
-  userId: string;
-  username: string;
-  action: string;
-  target: string;
-  metadata?: Record<string, unknown>;
-  ipAddress?: string;
-  createdAt: Date;
-}
-
-// Player History
-export interface PlayerHistory {
-  id: string;
-  guildId: string;
-  clientId: string;
-  trackUrl: string;
-  trackTitle: string;
-  author: string;
-  duration: number;
-  requestedById: string;
-  requestedByUsername: string;
-  playedAt: Date;
-}
-
-// ============================================
-// Statistics API Types
-// ============================================
-
-// Time period and aggregation types
-export type TimePeriod =
-  | 'last_4_hours'
-  | 'today'
-  | 'yesterday'
-  | 'last_24_hours'
-  | 'last_7_days'
-  | 'last_30_days'
-  | 'all_time';
-
-export type AggregationMethod = 'average' | 'last' | 'max' | 'min';
-
-// User server for filtering
-export interface UserServer {
-  guildId: string;
-  guildName: string;
-  guildIcon?: string;
-  memberCount: number;
-  botClientId: string;
-  botName: string;
-}
-
-// Chart data point
-export interface ChartDataPoint {
-  timestamp: string;
-  value: number;
-  label: string;
-}
-
-// Track type percentages for pie chart
-export interface TrackTypePercentages {
-  youtube: number;
-  spotify: number;
-  soundcloud: number;
-}
-
-// Activity data for bar charts
-export interface ActivityData {
-  label: string;
-  value: number;
-}
-
-// Alias for consistency
-export type ActivityDataPoint = ActivityData;
-
-// Track stats for lists
-export interface TrackStats {
+export interface WrappedArtist {
   name: string;
-  url?: string;
-  source: string;
-  playCount: number;
-  totalDuration: number;
+  plays: number;
+  seconds: number;
+  songs: number;
+  image: string | null;
 }
 
-// Alias for most played items
-export type MostPlayedItem = TrackStats;
-
-// Most listened user item
-export interface MostListenedItem {
-  userId: string;
-  username: string;
-  avatar?: string | null;
-  totalDuration: number;
-  sessionCount: number;
+/** The parts of a saved recap that the page shows. */
+export interface WrappedRecap {
+  year: number;
+  persona: string;
+  thin: boolean;
+  plays: number;
+  seconds: number;
+  songCount: number;
+  artistCount: number;
+  streak: number;
+  place: { rank: number; total: number } | null;
+  songs: WrappedSong[];
+  topSongFan: { rank: number; total: number } | null;
+  repeat: { day: string; url: string; title: string; plays: number } | null;
+  onlyMine: { count: number };
+  artists: WrappedArtist[];
+  biggestDay: { day: string; plays: number } | null;
+  longestSession: { at: number; seconds: number } | null;
+  months: { plays: number; seconds: number; top: { url: string; title: string } | null }[];
+  hours: number[]; // seconds listened, from midnight in Vietnam
+  weekdays: number[]; // seconds listened, from Monday
+  crowd: { people: number; url: string; title: string } | null;
+  commands: { total: number };
+  playlists: { count: number; songs: number };
 }
 
-// Command stats
-export interface CommandStats {
-  name: string;
-  usageCount: number;
+export interface WrappedTexts {
+  persona: string;
+  personaText: string;
+  thin: string;
+  none: string;
 }
 
-// Alias for top command items
-export type TopCommandItem = CommandStats;
-
-// API response types for charts
-export interface SessionsChartResponse {
-  data: ChartDataPoint[];
-  period: TimePeriod;
-  aggregation: AggregationMethod;
-}
-
-export interface ListenersChartResponse {
-  data: ChartDataPoint[];
-  period: TimePeriod;
-  aggregation: AggregationMethod;
-}
-
-export interface TrackTypesChartResponse {
-  data: TrackTypePercentages;
-  period: TimePeriod;
-}
-
-export interface ActivityHoursResponse {
-  data: ActivityData[];
-  period: TimePeriod;
-}
-
-export interface ActivityWeekdaysResponse {
-  data: ActivityData[];
-  period: TimePeriod;
-}
-
-export interface MostPlayedResponse {
-  data: TrackStats[];
-  period: TimePeriod;
-}
-
-export interface MostListenedResponse {
-  data: MostListenedItem[];
-  period: TimePeriod;
-}
-
-export interface TopCommandsResponse {
-  data: CommandStats[];
-  period: TimePeriod;
-}
-
-export interface PremiumStatusResponse {
-  isPremium: boolean;
-  totalDonated: number;
-  currency: string;
-}
-
-// Combined stats overview for the new stats page
-export interface StatsOverviewData {
-  sessions: ChartDataPoint[];
-  listeners: ChartDataPoint[];
-  trackTypes: TrackTypePercentages;
-  activityHours: ActivityData[];
-  activityWeekdays: ActivityData[];
-  mostPlayed: TrackStats[];
-  mostListened: MostListenedItem[];
-  topCommands: CommandStats[];
+export interface WrappedData {
+  user: { name: string; avatar: string | null };
+  recap: WrappedRecap;
+  texts: { vi: WrappedTexts; en: WrappedTexts };
 }

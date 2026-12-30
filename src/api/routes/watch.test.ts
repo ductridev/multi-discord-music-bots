@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Fastify from 'fastify';
-import { sanitizeRequestBody } from '../middleware/auth';
 import { watchRoutes } from './watch';
 
 const secret = 's'.repeat(32);
@@ -34,8 +33,6 @@ async function withRoutes(run: (get: (path: string, key?: string, body?: object)
 		},
 	};
 	const fastify = Fastify();
-	// As in server.ts.
-	fastify.addHook('preHandler', sanitizeRequestBody);
 	await fastify.register(watchRoutes, { prefix: '/internal/watch', bots: [{ isReady: () => false, childEnv: { clientId: 'other' }, channels: { cache: new Map() } } as any, bot as any], secret, savePlay: async ({ where, create, update }) => {
 		const saved = state.rows.get(where.id!);
 		// Like Prisma, which leaves a field alone when its new value is undefined.

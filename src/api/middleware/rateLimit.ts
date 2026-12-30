@@ -1,195 +1,79 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-
-interface RateLimitStore {
-	[key: string]: {
-		count: number;
-		resetAt: number;
-	};
-}
-
-const store: RateLimitStore = {};
-
-// Clean up expired entries periodically
-setInterval(() => {
-	const now = Date.now();
-	for (const key in store) {
-		if (store[key].resetAt < now) {
-			delete store[key];
-		}
-	}
-}, 60000); // Clean up every minute
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import type {} from './auth'; // Declares request.dashboardUser
 
 export interface RateLimitOptions {
 	max: number;
 	windowMs: number;
-	skipSuccessfulRequests?: boolean;
-	skipFailedRequests?: boolean;
+	/** Gives a request back once it succeeded, so only failures use up the limit. */
+	failuresOnly?: boolean;
 	keyGenerator?: (request: FastifyRequest) => string;
-	handler?: (request: FastifyRequest, reply: FastifyReply) => void;
 }
 
 /**
  * Create a rate limiter middleware
  */
 export function createRateLimiter(options: RateLimitOptions) {
-	const {
-		max,
-		windowMs,
-		skipSuccessfulRequests = false,
-		skipFailedRequests = false,
-		keyGenerator = (req) => req.ip || 'unknown',
-		handler,
-	} = options;
+	const { max, windowMs, failuresOnly = false, keyGenerator = request => request.ip } = options;
+
+	// The keys come from the network, so this must be a Map: on a plain object `__proto__` would
+	// reach Object.prototype. Emptying it at the end of each window also bounds its size.
+	const counts = new Map<string, number>();
+	let resetAt = 0;
 
 	return async (request: FastifyRequest, reply: FastifyReply) => {
-		const key = keyGenerator(request);
 		const now = Date.now();
-
-		// Clean up expired entries for this key
-		if (store[key] && store[key].resetAt < now) {
-			delete store[key];
+		if (now >= resetAt) {
+			counts.clear();
+			resetAt = now + windowMs;
 		}
 
-		// Initialize or get existing entry
-		if (!store[key]) {
-			store[key] = {
-				count: 0,
-				resetAt: now + windowMs,
-			};
-		}
+		const key = keyGenerator(request);
+		const count = (counts.get(key) ?? 0) + 1;
 
-		// Increment counter (will be decremented if needed based on response)
-		store[key].count++;
-
-		// Check if limit exceeded
-		if (store[key].count > max) {
-			const retryAfter = Math.ceil((store[key].resetAt - now) / 1000);
-			reply.header('Retry-After', retryAfter.toString());
-			reply.header('X-RateLimit-Limit', max.toString());
-			reply.header('X-RateLimit-Remaining', '0');
-			reply.header('X-RateLimit-Reset', new Date(store[key].resetAt).toISOString());
-
-			if (handler) {
-				return handler(request, reply);
-			}
-
+		if (count > max) {
+			const retryAfter = Math.ceil((resetAt - now) / 1000);
+			reply.header('Retry-After', retryAfter);
 			return reply.status(429).send({
-				error: 'Too many requests',
-				message: `Rate limit exceeded. Please try again in ${retryAfter} seconds.`,
-				retryAfter,
+				success: false,
+				error: `Too many requests. Try again in ${retryAfter} seconds.`,
 			});
 		}
 
-		// Set rate limit headers
-		reply.header('X-RateLimit-Limit', max.toString());
-		reply.header('X-RateLimit-Remaining', (max - store[key].count).toString());
-		reply.header('X-RateLimit-Reset', new Date(store[key].resetAt).toISOString());
+		counts.set(key, count);
 
-		// Handle skip options by attaching to request context
-		if (skipSuccessfulRequests || skipFailedRequests) {
-			const originalKey = key;
-			const originalStore = store;
-			
-			// Store the cleanup function to be called after response
-			(request as any)._rateLimitCleanup = () => {
-				const statusCode = reply.statusCode;
-				const success = statusCode >= 200 && statusCode < 300;
-				const failed = statusCode >= 400;
-
-				if ((skipSuccessfulRequests && success) || (skipFailedRequests && failed)) {
-					if (originalStore[originalKey]) {
-						originalStore[originalKey].count--;
-					}
-				}
-			};
+		if (failuresOnly) {
+			const windowEnd = resetAt;
+			reply.raw.once('finish', () => {
+				if (reply.statusCode < 400 && resetAt === windowEnd) counts.set(key, counts.get(key)! - 1);
+			});
 		}
 	};
 }
+
+// After authentication the user is the key: visitors who share an address with the owner (the
+// same proxy) cannot use up the owner's requests.
+const byUser = (request: FastifyRequest) => request.dashboardUser?.id ?? request.ip;
 
 /**
  * Preset rate limiters for different endpoints
  */
 
-// Strict rate limit for authentication endpoints
-export const authRateLimiter = createRateLimiter({
+export const loginRateLimiter = createRateLimiter({
 	max: 15,
-	windowMs: 10 * 60 * 1000, // 10 minutes
-	skipSuccessfulRequests: true,
-	handler: (request, reply) => {
-		request.log.warn(`Auth rate limit exceeded for IP: ${request.ip}`);
-		return reply.status(429).send({
-			error: 'Too many authentication attempts',
-			message: 'Please wait 15 minutes before trying again.',
-		});
-	},
+	windowMs: 10 * 60 * 1000,
+	failuresOnly: true,
 });
 
-// Moderate rate limit for general API endpoints
+// Far above what several open dashboard tabs poll
 export const apiRateLimiter = createRateLimiter({
-	max: 100,
-	windowMs: 60 * 1000, // 1 minute
-	skipSuccessfulRequests: false,
+	max: 600,
+	windowMs: 60 * 1000,
+	keyGenerator: byUser,
 });
 
-// Strict rate limit for bot management operations
 export const botManagementRateLimiter = createRateLimiter({
 	max: 10,
-	windowMs: 60 * 1000, // 1 minute
-	skipSuccessfulRequests: true, // Only count failed requests
+	windowMs: 60 * 1000,
+	failuresOnly: true,
+	keyGenerator: byUser,
 });
-
-// Lenient rate limit for read-only operations
-export const readOnlyRateLimiter = createRateLimiter({
-	max: 300,
-	windowMs: 60 * 1000, // 1 minute
-	skipSuccessfulRequests: false,
-});
-
-// Per-user rate limiter (requires authentication)
-export function createUserRateLimiter(options: Omit<RateLimitOptions, 'keyGenerator'>) {
-	return createRateLimiter({
-		...options,
-		keyGenerator: (request) => {
-			const user = (request as any).dashboardUser;
-			return user ? `user:${user.id}` : `ip:${request.ip}`;
-		},
-	});
-}
-
-// Adaptive rate limiter that adjusts based on system load
-export class AdaptiveRateLimiter {
-	private baseMax: number;
-	private currentMax: number;
-	private systemLoadThreshold: number;
-
-	constructor(baseMax: number, systemLoadThreshold = 0.8) {
-		this.baseMax = baseMax;
-		this.currentMax = baseMax;
-		this.systemLoadThreshold = systemLoadThreshold;
-	}
-
-	/**
-	 * Adjust rate limit based on system load
-	 */
-	adjustForLoad(cpuUsage: number, memoryUsage: number): void {
-		const maxUsage = Math.max(cpuUsage, memoryUsage);
-
-		if (maxUsage > this.systemLoadThreshold) {
-			// Reduce limit when system is under load
-			this.currentMax = Math.floor(this.baseMax * (1 - (maxUsage - this.systemLoadThreshold)));
-		} else {
-			// Restore to base limit when system is healthy
-			this.currentMax = this.baseMax;
-		}
-	}
-
-	/**
-	 * Get current rate limiter
-	 */
-	getRateLimiter(windowMs: number) {
-		return createRateLimiter({
-			max: this.currentMax,
-			windowMs,
-		});
-	}
-}

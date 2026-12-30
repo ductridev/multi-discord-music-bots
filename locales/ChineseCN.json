@@ -45,6 +45,104 @@
 			"description": "查看我的详细信息！🤖",
 			"content": "机器人信息：\n- **操作系统**: {osInfo}\n- **运行时间**: {osUptime}\n- **主机名**: {osHostname}\n- **CPU 架构**: {cpuInfo}\n- **CPU 使用率**: {cpuUsed}%\n- **内存使用**: {memUsed} / {memTotal}\n- **Node 版本**: {nodeVersion}\n- **Discord 版本**: {discordJsVersion}\n- **已连接到** {guilds} 个服务器，{channels} 个频道和 {users} 个用户\n- **命令总数**: {commands}"
 		},
+		"wrapped": {
+			"description": "你的年度音乐回顾：热门歌曲、歌手、收听时长等等 🎁",
+			"options": {
+				"year": "想回顾的年份"
+			},
+			"errors": {
+				"year": "没有这一年的 Wrapped。请选择 {from} 到 {to} 之间的年份。",
+				"closed": "目前没有可看的 Wrapped。下一次将于 {date} 开放。"
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 你的年度音乐",
+				"songs": "🎵 你最爱的歌曲",
+				"artists": "🎤 你最爱的歌手",
+				"months": "📅 逐月回顾",
+				"clock": "🕒 你什么时候听歌",
+				"habits": "🎧 习惯与趣事"
+			},
+			"labels": {
+				"plays": "播放歌曲数",
+				"time": "收听时长",
+				"songs": "不同歌曲数",
+				"artists": "不同歌手数",
+				"active_days": "活跃天数",
+				"streak": "最长连续天数",
+				"place": "在所有听众中的排名",
+				"biggest_day": "听得最多的一天",
+				"session": "最长一次收听",
+				"top_song": "年度歌曲",
+				"top_artist": "年度歌手",
+				"first_song": "今年的第一首歌",
+				"fan": "最爱歌曲的粉丝排名",
+				"repeat": "单日最多重复",
+				"only_mine": "只有你点过的歌曲",
+				"by_hour": "按小时统计（分钟，越南时间）",
+				"by_weekday": "按星期统计（分钟）",
+				"busiest_hour": "最爱的时段",
+				"night": "夜间（22:00 至 05:00）",
+				"weekend": "周末",
+				"servers": "服务器数",
+				"this_server": "在本服务器播放",
+				"listeners": "平均收听人数",
+				"skipped": "30 秒内停止",
+				"alone": "对着空房间播放",
+				"sources": "音乐来源",
+				"bots": "你的 DJ",
+				"crowd": "听众最多的一次",
+				"commands": "使用的命令数",
+				"playlists": "已保存的播放列表"
+			},
+			"updated": "更新于 {time}",
+			"open": "在网页上打开",
+			"minutes": "{n} 分钟",
+			"place": "第 {rank} 名，共 {total} 人（前 {percent}）",
+			"fan": "第 {rank} 名，共 {total} 位点过这首歌的人",
+			"songs_of_artist": "{n} 首歌",
+			"playlists": "播放列表：{lists} · 歌曲：{songs}",
+			"notes": {
+				"none": "{year} 年你还没有点过任何歌曲。",
+				"thin": "目前关于你的数据还不多，所以这份 Wrapped 可能不够准确。{next} 年多用用机器人，就能得到更好的回顾啦！",
+				"empty_rooms": "没有记录到你的歌曲的收听人数，所以所有播放都计入统计。",
+				"history": "歌曲记录从 {date} 开始，更早的歌曲没有数据。",
+				"counting": "统计你点播的歌曲，涵盖所有服务器和所有机器人，截至目前。",
+				"no_artists": "暂时还没有找到你的歌曲对应的歌手。",
+				"artists_loading": "已找到 {percent} 的播放记录对应的歌手。其余的仍在加载，请几分钟后再试。",
+				"artists_coverage": "已找到 {percent} 的播放记录对应的歌手。"
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 新手",
+					"text": "你和机器人的故事才刚刚开始。"
+				},
+				"night_owl": {
+					"name": "🦉 夜猫子",
+					"text": "别人都睡了，你的歌单还醒着。"
+				},
+				"early_bird": {
+					"name": "🌅 早起鸟",
+					"text": "你的一天从音乐开始。"
+				},
+				"repeater": {
+					"name": "🔁 忠实粉丝",
+					"text": "爱上一首歌，就会一直循环。"
+				},
+				"explorer": {
+					"name": "🧭 探索者",
+					"text": "你几乎从不重复播放同一首歌。"
+				},
+				"weekender": {
+					"name": "🎉 周末党",
+					"text": "周六和周日属于音乐。"
+				},
+				"all_rounder": {
+					"name": "🎶 全能型",
+					"text": "随时随地，任何心情，任何歌曲。"
+				}
+			}
+		},
 		"about": {
 			"description": "关于我的一些介绍 💫",
 			"fields": {

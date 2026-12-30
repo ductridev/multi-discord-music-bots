@@ -43,6 +43,104 @@
 			"description": "Información sobre el bot",
 			"content": "Información del Bot:\n- **Sistema operativo**: {osInfo}\n- **Tiempo de actividad**: {osUptime}\n- **Nombre de host**: {osHostname}\n- **Arquitectura de la CPU**: {cpuInfo}\n- **Uso de la CPU**: {cpuUsed}%\n- **Uso de la memoria**: {memUsed} / {memTotal}\n- **Versión de Node**: {nodeVersion}\n- **Versión de Discord**: {discordJsVersion}\n- **Conectado a** {guilds} servidores, {channels} canales y {users} usuarios\n- **Total de comandos**: {commands}"
 		},
+		"wrapped": {
+			"description": "Tu año en música: canciones top, artistas, horas y más 🎁",
+			"options": {
+				"year": "El año que quieres recordar"
+			},
+			"errors": {
+				"year": "No hay Wrapped de ese año. Elige un año de {from} a {to}.",
+				"closed": "Ahora mismo no hay ningún Wrapped disponible. El próximo se abre el {date}."
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 Tu año en música",
+				"songs": "🎵 Tus canciones top",
+				"artists": "🎤 Tus artistas top",
+				"months": "📅 Mes a mes",
+				"clock": "🕒 Cuándo escuchas",
+				"habits": "🎧 Hábitos y curiosidades"
+			},
+			"labels": {
+				"plays": "Canciones reproducidas",
+				"time": "Tiempo de escucha",
+				"songs": "Canciones distintas",
+				"artists": "Artistas distintos",
+				"active_days": "Días activos",
+				"streak": "Racha más larga (días)",
+				"place": "Puesto entre todos los oyentes",
+				"biggest_day": "Día más intenso",
+				"session": "Sesión más larga",
+				"top_song": "Canción del año",
+				"top_artist": "Artista del año",
+				"first_song": "Primera canción del año",
+				"fan": "Ranking de fans de tu canción top",
+				"repeat": "Más repetida en un día",
+				"only_mine": "Canciones solo pedidas por ti",
+				"by_hour": "Por hora, min (hora de Vietnam)",
+				"by_weekday": "Por día de la semana, en minutos",
+				"busiest_hour": "Hora favorita",
+				"night": "De noche (22:00 a 05:00)",
+				"weekend": "En fin de semana",
+				"servers": "Servidores",
+				"this_server": "Reproducido en este servidor",
+				"listeners": "Oyentes (media)",
+				"skipped": "Paradas en menos de 30 s",
+				"alone": "Reproducidas en sala vacía",
+				"sources": "Fuentes",
+				"bots": "Tus DJ",
+				"crowd": "Mayor audiencia",
+				"commands": "Comandos usados",
+				"playlists": "Playlists guardadas"
+			},
+			"updated": "Actualizado {time}",
+			"open": "Abrir en la web",
+			"minutes": "{n} min",
+			"place": "#{rank} de {total} (top {percent})",
+			"fan": "#{rank} de {total} personas que la pidieron",
+			"songs_of_artist": "canciones: {n}",
+			"playlists": "Playlists: {lists} · Canciones: {songs}",
+			"notes": {
+				"none": "No pediste ninguna canción en {year}.",
+				"thin": "Aún hay pocos datos sobre ti, así que este Wrapped puede no ser preciso. ¡Usa más el bot en {next} para conseguir uno mejor!",
+				"empty_rooms": "No se registraron oyentes para tus canciones, así que se cuentan todas.",
+				"history": "El historial de canciones empieza el {date}. Faltan las canciones anteriores.",
+				"counting": "Cuenta las canciones que pediste, en todos los servidores y con todos los bots, hasta ahora.",
+				"no_artists": "Aún no se han encontrado artistas para tus canciones.",
+				"artists_loading": "Artistas encontrados para {percent} de tus reproducciones. El resto sigue cargando, así que vuelve a intentarlo en unos minutos.",
+				"artists_coverage": "Artistas encontrados para {percent} de tus reproducciones."
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 El novato",
+					"text": "Tu historia con el bot acaba de empezar."
+				},
+				"night_owl": {
+					"name": "🦉 El búho nocturno",
+					"text": "Mientras otros duermen, tu playlist sigue despierta."
+				},
+				"early_bird": {
+					"name": "🌅 El madrugador",
+					"text": "Tu día empieza con música."
+				},
+				"repeater": {
+					"name": "🔁 El fan fiel",
+					"text": "Cuando te encanta una canción, te encanta de verdad."
+				},
+				"explorer": {
+					"name": "🧭 El explorador",
+					"text": "Casi nunca pones la misma canción dos veces."
+				},
+				"weekender": {
+					"name": "🎉 El de los fines de semana",
+					"text": "Sábado y domingo son de la música."
+				},
+				"all_rounder": {
+					"name": "🎶 El todoterreno",
+					"text": "A cualquier hora, con cualquier ánimo, cualquier canción."
+				}
+			}
+		},
 		"about": {
 			"description": "Muestra información sobre el bot",
 			"fields": {

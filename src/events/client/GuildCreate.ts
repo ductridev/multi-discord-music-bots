@@ -20,12 +20,7 @@ export default class GuildCreate extends Event {
 		}
 		
 		// Emit WebSocket event for dashboard
-		dashboardSocket.emitGuildJoin({
-			guildId: guild.id,
-			clientId: this.client.childEnv.clientId,
-			name: guild.name,
-			memberCount: guild.memberCount,
-		});
+		dashboardSocket.botsChanged(this.client.childEnv.clientId);
 
 		let owner: GuildMember | undefined;
 		try {

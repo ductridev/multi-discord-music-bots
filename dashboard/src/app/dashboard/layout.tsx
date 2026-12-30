@@ -1,73 +1,69 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
+import { api, ApiError } from "@/lib/api";
 import { useDashboardStore } from "@/store/dashboard";
-import { api } from "@/lib/api";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Header } from "@/components/dashboard/Header";
-import { Loader2 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const { user, setUser, sidebarOpen } = useDashboardStore();
-  const [isClient, setIsClient] = useState(false);
-  // Use state for token instead of reading localStorage in render path
-  const [hasToken, setHasToken] = useState(false);
+  const user = useDashboardStore((state) => state.user);
+  const setUser = useDashboardStore((state) => state.setUser);
+  const sidebarOpen = useDashboardStore((state) => state.sidebarOpen);
 
-  // Single source of truth for client-side initialization
-  useEffect(() => {
-    setIsClient(true);
-    const token = localStorage.getItem("dashboard_token");
-    setHasToken(!!token);
-    
-    // If no token, redirect to login
-    if (!token) {
-      router.push("/login");
-    }
-  }, [router]);
-
-  // Fetch current user - only enabled when we have a token (stored in state, not read in render)
-  const { isLoading, error } = useQuery({
+  const { data, error, refetch, isFetching } = useQuery({
     queryKey: ["currentUser"],
-    queryFn: async () => {
-      const userData = await api.getCurrentUser();
-      setUser(userData);
-      return userData;
-    },
-    enabled: isClient && hasToken,
-    retry: false,
+    queryFn: api.getCurrentUser,
+    gcTime: 0, // the next login must not see the previous user
   });
+  // Only a 401 means signed out. Any other failure says nothing about the session.
+  const signedOut = error instanceof ApiError && error.status === 401;
 
-  // Handle auth errors
   useEffect(() => {
-    if (error && isClient) {
-      localStorage.removeItem("dashboard_token");
-      setHasToken(false);
-      router.push("/login");
-    }
-  }, [error, isClient, router]);
+    if (data) setUser(data);
+  }, [data, setUser]);
 
-  if (!isClient || isLoading || !user) {
+  useEffect(() => {
+    if (!signedOut) return;
+    setUser(null);
+    router.replace("/login");
+  }, [signedOut, setUser, router]);
+
+  if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+      <div className="flex min-h-screen items-center justify-center p-4">
+        {error && !signedOut && !isFetching ? (
+          <ErrorState
+            title="Could not check your login"
+            message={error.message}
+            onRetry={() => refetch()}
+          />
+        ) : (
+          <div role="status">
+            <Loader2 className="size-8 animate-spin text-accent" aria-hidden="true" />
+            <span className="sr-only">Loading</span>
+          </div>
+        )}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <Sidebar />
       <div
-        className={`transition-all duration-300 ${
+        className={`min-w-0 transition-[margin] duration-300 ${
           sidebarOpen ? "lg:ml-64" : "lg:ml-20"
         }`}
       >
         <Header />
-        <main className="p-4 md:p-6" id="main-content" role="main">
-          {children}
+        <main className="p-4 md:p-6" id="main-content" tabIndex={-1}>
+          <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>
     </div>

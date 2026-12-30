@@ -34,8 +34,16 @@
 
 
 import { type ClientOptions, GatewayIntentBits } from 'discord.js';
+import AsyncLock from './structures/AsyncLock';
 import Lavamusic from './structures/Lavamusic';
 import { BotConfig } from '@prisma/client';
+
+const botLocks = new AsyncLock();
+
+/** Runs one start, stop or change of a bot at a time. Other bots are not held up. */
+export function withBotLock<T>(clientId: string, fn: () => Promise<T>): Promise<T> {
+	return botLocks.acquire(clientId, fn);
+}
 
 const { MessageContent, GuildVoiceStates, GuildMessages, Guilds, GuildMessageTyping } = GatewayIntentBits;
 
@@ -58,21 +66,23 @@ function isDisallowedIntents(error: unknown): boolean {
 	return message.includes('Used disallowed intents');
 }
 
-export async function shardStart(bot: BotConfig) {
-	let failed: Lavamusic | undefined;
-
+/** A client that fails to start still holds connections and timers, so take it down again. */
+async function startOrRelease(client: Lavamusic): Promise<Lavamusic> {
 	try {
-		failed = new Lavamusic(clientOptionsFor(bot), bot);
-		await failed.start();
-		return;
+		await client.start();
+		return client;
+	} catch (error) {
+		await client.stop();
+		throw error;
+	}
+}
+
+export async function shardStart(bot: BotConfig): Promise<Lavamusic> {
+	try {
+		return await startOrRelease(new Lavamusic(clientOptionsFor(bot), bot));
 	} catch (error) {
 		if (!(bot.messageContentIntent && isDisallowedIntents(error))) throw error;
 	}
-
-	// The rejected client still holds its REST agent, its sweeper intervals and
-	// everything the Lavamusic constructor registered. Tear it down before a
-	// second client logs in with the same token.
-	await failed?.destroy().catch(() => null);
 
 	// Discord has revoked MessageContent for this application. Coming up without
 	// it beats staying offline: slash commands and @mention commands both work
@@ -88,5 +98,5 @@ export async function shardStart(bot: BotConfig) {
 			'slash and @mention commands will work, prefix commands will not. ' +
 			`Set messageContentIntent=false on this bot's BotConfig row to make this permanent.`,
 	);
-	await client.start();
+	return await startOrRelease(client);
 }

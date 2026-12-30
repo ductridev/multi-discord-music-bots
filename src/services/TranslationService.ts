@@ -5,19 +5,10 @@
  */
 
 import translate from 'google-translate-api-x';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../database/prisma';
 import Logger from '../structures/Logger';
 
 const logger = new Logger('TranslationService');
-
-// Lazy-load Prisma client to avoid issues during import
-let _prisma: PrismaClient | null = null;
-function getPrisma(): PrismaClient {
-	if (!_prisma) {
-		_prisma = new PrismaClient();
-	}
-	return _prisma;
-}
 
 /**
  * Cache entry for storing translated text in memory
@@ -309,7 +300,6 @@ export class TranslationService {
 		targetLang: string
 	): Promise<string | null> {
 		try {
-			const prisma = getPrisma();
 			const cached = await prisma.translationCache.findUnique({
 				where: {
 					textHash_sourceLang_targetLang: {
@@ -355,7 +345,6 @@ export class TranslationService {
 		translatedText: string
 	): Promise<void> {
 		try {
-			const prisma = getPrisma();
 			const expiresAt = new Date(Date.now() + this.ttlMs);
 
 			await prisma.translationCache.upsert({
@@ -719,7 +708,6 @@ export class TranslationService {
 		// Clean database cache
 		let databaseRemoved = 0;
 		try {
-			const prisma = getPrisma();
 			const result = await prisma.translationCache.deleteMany({
 				where: {
 					expiresAt: {

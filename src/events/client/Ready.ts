@@ -12,23 +12,10 @@ export default class Ready extends Event {
 	public async run(): Promise<void> {
 		this.client.logger.success(`${this.client.user?.tag} is ready!`);
 
-		this.client.user?.setPresence({
-			activities: [
-				{
-					name: this.client.childEnv.activity ?? 'Tui tên Bô',
-					type: this.client.childEnv.activityType as any,
-				},
-			],
-			status: this.client.childEnv.status as any,
-		});
+		this.client.applyPresence();
 
 		// Emit WebSocket event for dashboard
-		dashboardSocket.emitBotStatus({
-			clientId: this.client.childEnv.clientId,
-			status: 'online',
-			guilds: this.client.guilds.cache.size,
-			players: this.client.manager?.players.size || 0,
-		});
+		dashboardSocket.botsChanged(this.client.childEnv.clientId);
 
 		// Sync slash commands on every boot: non-dev commands globally, dev-only
 		// commands to the configured dev guild(s).
@@ -40,15 +27,13 @@ export default class Ready extends Event {
 			this.client.logger.error('Failed to sync slash commands:', error);
 		}
 
+		// The bot can be stopped while the commands sync; connecting to Lavalink now would leak it
+		if (this.client.isShuttingDown) return;
+
 		if (this.client.env.TOPGG) {
 			// Only start auto poster if the client ID matches
 			if (this.client.application?.id === this.client.env.TOPGG_CLIENT_ID) {
-				const autoPoster = AutoPoster(this.client.env.TOPGG, this.client);
-				setInterval(() => {
-					autoPoster.on('posted', _stats => {
-						null;
-					});
-				}, 24 * 60 * 60e3); // 24 hours in milliseconds
+				this.client.autoPoster = AutoPoster(this.client.env.TOPGG, this.client);
 			} else {
 				this.client.logger.warn('Top.gg client ID does not match application ID. Skipping auto poster.');
 			}

@@ -1,5 +1,5 @@
-import { PrismaClient } from '@prisma/client';
-import { shardStart } from './shard';
+import { prisma } from './database/prisma';
+import { shardStart, withBotLock } from './shard';
 import { type Lavamusic } from './structures';
 import AsyncLock from './structures/AsyncLock';
 import { restoreSessions } from './utils/functions/loadSessionsOnStartup';
@@ -8,6 +8,7 @@ import { ShardStateManager } from './structures/ShardStateManager';
 import { startApiServer } from './api/server';
 import { PeriodicMessageSystem } from './utils/PeriodicMessageSystem';
 import { startCleanupScheduler } from './services/DatabaseCleanup';
+import { startWrappedScheduler } from './services/WrappedService';
 import { TemporaryAnnouncementService } from './services/TemporaryAnnouncementService';
 import Logger from './structures/Logger';
 
@@ -19,8 +20,6 @@ process.on('unhandledRejection', reason => {
 process.on('uncaughtException', err => {
 	logger.error('[UNCAUGHT EXCEPTION]', err);
 });
-
-const prisma = new PrismaClient();
 
 export const activeBots: Lavamusic[] = [];
 
@@ -117,10 +116,9 @@ export function getBotsForGuild(guildId: string): Lavamusic[] {
 	}
 
 	// Only return bots that are specifically configured for this guild AND are
-	// currently connected. activeBots is never pruned — a bot destroyed by the
-	// health monitor (or mid-restart) stays in it with a null token, so without
-	// the isReady() gate command delegation routes to a dead bot and every REST
-	// call it makes throws "Expected token to be set for this request".
+	// currently connected. A bot that lost its gateway connection stays in
+	// activeBots until it is stopped, so without the isReady() gate command
+	// delegation routes to a dead bot and its REST calls can fail.
 	const guildBots = activeBots.filter(bot =>
 		preferredClientIds.includes(bot.childEnv.clientId) && bot.isReady()
 	);
@@ -197,11 +195,17 @@ try {
 	setConsoleTitle('Lavamusic');
 	prisma.botConfig.findMany({ where: { active: true } }).then(async bots => {
 		if (!bots.length) {
-			logger.error('[LAUNCH] No bot configurations found.');
-			process.exit(1);
+			logger.warn('[LAUNCH] No active bot configurations found. Add or start a bot in the dashboard.');
 		}
 		await restoreSessions();
 		await loadBotPreferencesFromDB();
+
+		// Started before the bots, so the owner can also fix a fleet in which none comes up
+		await startApiServer(activeBots);
+		// Start database cleanup scheduler
+		startCleanupScheduler();
+		startWrappedScheduler();
+
 		// shardStart(logger, bots[0]);
 		// shardStart(logger, bots[1]);
 		// shardStart(logger, bots[2]);
@@ -209,50 +213,32 @@ try {
 		for (const bot of bots) {
 			// One bot failing to log in must not surface as a bare unhandled
 			// rejection, and must not take the rest of the fleet down with it.
-			shardStart(bot).catch(error => {
+			withBotLock(bot.clientId, () => shardStart(bot)).catch(error => {
 				logger.error(`[LAUNCH] ${bot.name} failed to start:`, error);
 			});
 		}
 
 		// Start periodic message system (once for all bots)
-		if (bots.length > 0) {
-			// Polling interval to wait for at least one bot to be ready
-			logger.info('[STARTUP] Waiting for at least one bot to be ready...');
-			const periodicMessageInterval = setInterval(() => {
-				if (activeBots.length > 0 && activeBots.some(bot => bot.isReady())) {
-					clearInterval(periodicMessageInterval);
-					logger.info('[STARTUP] At least one bot is ready, starting periodic message system');
-					PeriodicMessageSystem.startPeriodicCheck();
-					logger.info('[PERIODIC MESSAGES] Started periodic message system');
+		// Polling interval to wait for at least one bot to be ready
+		logger.info('[STARTUP] Waiting for at least one bot to be ready...');
+		const periodicMessageInterval = setInterval(() => {
+			if (activeBots.length > 0 && activeBots.some(bot => bot.isReady())) {
+				clearInterval(periodicMessageInterval);
+				logger.info('[STARTUP] At least one bot is ready, starting periodic message system');
+				PeriodicMessageSystem.startPeriodicCheck();
+				logger.info('[PERIODIC MESSAGES] Started periodic message system');
 
-					// Start temporary announcement service
-					TemporaryAnnouncementService.startIntervalCheck();
-					logger.info('[TEMP ANNOUNCEMENTS] Started temporary announcement service');
-				}
-			}, 10000); // Check every 10 seconds
-		}
+				// Start temporary announcement service
+				TemporaryAnnouncementService.startIntervalCheck();
+				logger.info('[TEMP ANNOUNCEMENTS] Started temporary announcement service');
+			}
+		}, 10000); // Check every 10 seconds
 
 		// Start file watcher for hot reload in development
 		if (process.env.HOT_RELOAD_WATCH === 'true') {
 			const { startFileWatcher } = require('./utils/FileWatcher');
 			startFileWatcher();
 		}
-
-		// Start API server after at least one bot is ready
-		logger.info('[STARTUP] Waiting for at least one bot to be ready for API server...');
-		const apiServerInterval = setInterval(async () => {
-			if (activeBots.length > 0 && activeBots.some(bot => bot.isReady())) {
-				clearInterval(apiServerInterval);
-				logger.info('[STARTUP] At least one bot is ready, starting API server');
-				try {
-					await startApiServer(activeBots);
-					// Start database cleanup scheduler after API server is up
-					startCleanupScheduler();
-				} catch (error) {
-					logger.error('[API] Failed to start API server:', error);
-				}
-			}
-		}, 10000); // Check every 10 seconds
 	});
 } catch (err) {
 	logger.error('[CLIENT] An error has occurred:', err);

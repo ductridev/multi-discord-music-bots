@@ -94,7 +94,6 @@ export default class Connect extends Event {
 							(savedData.queue?.current || (savedData.queue?.tracks?.length ?? 0) > 0)) {
 							this.client.logger.info(`[247 RESTORE] Restoring queue for guild ${guild.id} from saved playerData`);
 							player.setRepeatMode(savedData.repeatMode);
-							if (savedData.data?.['autoplay'] === 'true') player.set('autoplay', true);
 							if (savedData.data?.['summonUserId']) player.set('summonUserId', savedData.data['summonUserId']);
 							if (savedData.data?.['messageId']) player.set('messageId', savedData.data['messageId']);
 							if (savedData.filters) player.filterManager.data = savedData.filters;
@@ -215,7 +214,7 @@ export default class Connect extends Event {
 				await player.connect();
 
 				player.setRepeatMode(savedPlayerData.repeatMode);
-				player.set('autoplay', savedPlayerData.data?.['autoplay'] === 'true' ? true : false);
+				player.set('autoplay', savedPlayerData.data?.['autoplay'] ?? false);
 				player.set('summonUserId', savedPlayerData.data?.['summonUserId']);
 				// Restore the now-playing embed reference so TrackEnd/QueueEnd can clean it
 				// up instead of leaving an orphaned message and posting a duplicate.
@@ -510,7 +509,7 @@ export default class Connect extends Event {
 				await player.connect();
 
 				player.setRepeatMode(playerData.repeatMode);
-				player.set('autoplay', playerData.data?.['autoplay'] === 'true' ? true : false);
+				player.set('autoplay', playerData.data?.['autoplay'] ?? false);
 				player.set('summonUserId', playerData.data?.['summonUserId']);
 				// Restore the now-playing embed reference so cleanup works and no duplicate is posted.
 				if (playerData.data?.['messageId']) player.set('messageId', playerData.data['messageId']);

@@ -6,7 +6,7 @@ import { SocketProvider } from "@/components/providers/SocketProvider";
 import { Toaster } from "sonner";
 
 const inter = Inter({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   variable: "--font-inter",
 });
 

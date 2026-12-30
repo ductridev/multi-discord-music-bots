@@ -43,6 +43,104 @@
 			"description": "ボットに関する情報",
 			"content": "ボット情報:\n- **オペレーティングシステム**: {osInfo}\n- **稼働時間**: {osUptime}\n- **ホスト名**: {osHostname}\n- **CPUアーキテクチャ**: {cpuInfo}\n- **CPU使用率**: {cpuUsed}%\n- **メモリ使用量**: {memUsed} / {memTotal}\n- **Nodeバージョン**: {nodeVersion}\n- **Discordバージョン**: {discordJsVersion}\n- **接続中** {guilds} サーバー, {channels} チャンネル, {users} ユーザー\n- **合計コマンド数**: {commands}"
 		},
+		"wrapped": {
+			"description": "あなたの1年の音楽：トップソング、アーティスト、再生時間など 🎁",
+			"options": {
+				"year": "振り返りたい年"
+			},
+			"errors": {
+				"year": "その年の Wrapped はありません。{from} 年から {to} 年の間で選んでね。",
+				"closed": "今見られる Wrapped はありません。次は {date} に公開されます。"
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 あなたの1年の音楽",
+				"songs": "🎵 よく聴いた曲",
+				"artists": "🎤 よく聴いたアーティスト",
+				"months": "📅 月ごとの記録",
+				"clock": "🕒 聴く時間帯",
+				"habits": "🎧 くせと豆知識"
+			},
+			"labels": {
+				"plays": "再生した曲数",
+				"time": "再生時間",
+				"songs": "聴いた曲の種類",
+				"artists": "聴いたアーティスト数",
+				"active_days": "聴いた日数",
+				"streak": "最長の連続日数",
+				"place": "全リスナー中の順位",
+				"biggest_day": "一番聴いた日",
+				"session": "最長セッション",
+				"top_song": "今年の1曲",
+				"top_artist": "今年のアーティスト",
+				"first_song": "今年最初の曲",
+				"fan": "一番聴いた曲のファン順位",
+				"repeat": "1日の最多リピート",
+				"only_mine": "あなただけがリクエストした曲",
+				"by_hour": "時間別（分、ベトナム時間）",
+				"by_weekday": "曜日別（分）",
+				"busiest_hour": "お気に入りの時間",
+				"night": "夜（22:00 から 05:00）",
+				"weekend": "週末",
+				"servers": "サーバー数",
+				"this_server": "このサーバーでの再生",
+				"listeners": "平均リスナー数",
+				"skipped": "30秒以内に停止",
+				"alone": "誰もいない部屋での再生",
+				"sources": "ソース",
+				"bots": "あなたの DJ",
+				"crowd": "最大の聴衆",
+				"commands": "使ったコマンド",
+				"playlists": "保存したプレイリスト"
+			},
+			"updated": "更新: {time}",
+			"open": "ウェブで開く",
+			"minutes": "{n} 分",
+			"place": "{total} 人中 {rank} 位（上位 {percent}）",
+			"fan": "リクエストした {total} 人中 {rank} 位",
+			"songs_of_artist": "曲数: {n}",
+			"playlists": "プレイリスト: {lists} · 曲: {songs}",
+			"notes": {
+				"none": "{year} 年にリクエストした曲はありません。",
+				"thin": "まだあなたのデータが少ないため、この Wrapped は正確でないかもしれません。{next} 年はボットをもっと使って、より良い Wrapped を作ろう！",
+				"empty_rooms": "あなたの曲のリスナーは記録されていないため、すべて集計しています。",
+				"history": "曲の履歴は {date} から始まります。それ以前の曲は含まれません。",
+				"counting": "すべてのサーバーとすべてのボットで、あなたがリクエストした曲を現在まで集計しています。",
+				"no_artists": "あなたの曲のアーティストはまだ見つかっていません。",
+				"artists_loading": "再生の {percent} でアーティストが見つかりました。残りは読み込み中なので、数分後にもう一度試してね。",
+				"artists_coverage": "再生の {percent} でアーティストが見つかりました。"
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 ニューカマー",
+					"text": "ボットとの物語は始まったばかり。"
+				},
+				"night_owl": {
+					"name": "🦉 夜ふかしさん",
+					"text": "みんなが眠る頃も、あなたのプレイリストは起きている。"
+				},
+				"early_bird": {
+					"name": "🌅 早起きさん",
+					"text": "一日は音楽から始まる。"
+				},
+				"repeater": {
+					"name": "🔁 一途なファン",
+					"text": "好きになった曲は、とことん好き。"
+				},
+				"explorer": {
+					"name": "🧭 探検家",
+					"text": "同じ曲を2回聴くことはほとんどない。"
+				},
+				"weekender": {
+					"name": "🎉 週末の人",
+					"text": "土曜と日曜は音楽の時間。"
+				},
+				"all_rounder": {
+					"name": "🎶 オールラウンダー",
+					"text": "いつでも、どんな気分でも、どんな曲でも。"
+				}
+			}
+		},
 		"about": {
 			"description": "ボットに関する情報を表示します",
 			"fields": {

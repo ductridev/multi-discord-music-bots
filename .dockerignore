@@ -1,7 +1,8 @@
 node_modules
 .git
 .vscode
-.env
+**/.env*
+!**/.env.example
 Dockerfile
 docker-compose.yml
 /prisma/bots.json

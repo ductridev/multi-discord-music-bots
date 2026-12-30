@@ -1,5 +1,5 @@
 # Stage 1: Build TypeScript
-FROM node:23-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /opt/lavamusic
 
@@ -21,7 +21,7 @@ COPY --chown=node:node . .
 RUN npx prisma generate && npm run build
 
 # Stage 2: Production image
-FROM node:23-alpine
+FROM node:24-alpine
 
 ENV NODE_ENV=production \
     PORT=80 \
@@ -35,12 +35,16 @@ RUN apk add --no-cache --virtual .runtime-deps \
     ca-certificates \
     tzdata
 
+# Letters that the font of the picture cards does not have
+RUN apk add --no-cache font-noto font-noto-cjk font-noto-devanagari
+
 # Copy necessary files from builder
 COPY --from=builder --chown=node:node /opt/lavamusic/dist ./dist
 COPY --from=builder --chown=node:node /opt/lavamusic/node_modules ./node_modules
 COPY --from=builder --chown=node:node /opt/lavamusic/prisma ./prisma
 COPY --from=builder --chown=node:node /opt/lavamusic/package*.json ./
 COPY --from=builder --chown=node:node /opt/lavamusic/locales ./locales
+COPY --from=builder --chown=node:node /opt/lavamusic/assets ./assets
 
 # Pre-create necessary directories with correct permissions BEFORE switching to node user
 RUN mkdir -p logs data \

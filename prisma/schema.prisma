@@ -54,10 +54,8 @@ model Guild {
   botConfigs GuildBotConfig[]
 
   // Statistics relations
-  playbackSessions PlaybackSession[]
-  hourlyStats      HourlyStats[]
-  commandUsage     CommandUsage[]
-  trackPlays       TrackPlay[]
+  commandUsage CommandUsage[]
+  trackPlays   TrackPlay[]
 }
 
 model GuildBotConfig {
@@ -192,6 +190,7 @@ model BotStats {
   @@index([clientId, timestamp])
 }
 
+// Older copy of the plays, no longer written. scripts/move-plays.ts removes it.
 model PlayerHistory {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
   guildId    String
@@ -240,48 +239,6 @@ model BlockedTrack {
   @@index([scope, scopeId])
 }
 
-// Track individual playback sessions
-model PlaybackSession {
-  id            String    @id @default(auto()) @map("_id") @db.ObjectId
-  guildId       String
-  botId         String
-  startedAt     DateTime  @default(now())
-  endedAt       DateTime?
-  duration      Int // in seconds
-  listenerCount Int       @default(0)
-  source        String // youtube, spotify, soundcloud
-  trackName     String?
-  trackUrl      String?
-  createdAt     DateTime  @default(now())
-
-  guild Guild @relation(fields: [guildId], references: [guildId])
-
-  @@index([guildId, startedAt])
-  @@index([botId, startedAt])
-}
-
-// Aggregated hourly statistics for efficient querying
-model HourlyStats {
-  id              String   @id @default(auto()) @map("_id") @db.ObjectId
-  guildId         String
-  botId           String
-  hour            DateTime // Truncated to hour
-  sessionCount    Int      @default(0)
-  totalDuration   Int      @default(0) // in seconds
-  avgListeners    Float    @default(0)
-  maxListeners    Int      @default(0)
-  minListeners    Int      @default(0)
-  youtubePlays    Int      @default(0)
-  spotifyPlays    Int      @default(0)
-  soundcloudPlays Int      @default(0)
-  createdAt       DateTime @default(now())
-
-  guild Guild @relation(fields: [guildId], references: [guildId])
-
-  @@unique([guildId, botId, hour])
-  @@index([guildId, hour])
-}
-
 // Track command usage
 model CommandUsage {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
@@ -295,21 +252,64 @@ model CommandUsage {
 
   @@index([guildId, usedAt])
   @@index([commandName])
+  @@index([usedAt])
+  @@index([userId, usedAt])
 }
 
-// Track user donations for premium features
-model UserDonation {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId    String
-  amount    Float // in USD
-  currency  String   @default("USD")
-  donatedAt DateTime @default(now())
-  source    String? // paypal, patreon, etc.
-
-  @@index([userId])
+// Songs that were played. One row per link, so titles are not repeated with every play.
+model Song {
+  id       String  @id @map("_id") @db.ObjectId // derived from the link, see playDay.ts
+  url      String
+  title    String
+  author   String? // artist or channel
+  isrc     String?
+  source   String // Lavalink source name (youtube, spotify, soundcloud, ...)
+  duration Int // length in whole seconds, rounded down
 }
 
-// Track most played tracks
+// One play. The names are short because they are saved again with every play.
+type Play {
+  t Int // start, ms after `day`
+  s Int? // ms really played, missing when unknown
+  e Int? // ms until the end, only on older plays that ended later than `s`
+  l Int? // most people (no bots) in the voice channel, 0 for an empty room; missing on older plays without people at the end
+}
+
+// All plays of a song in one server on one day, by the same person and bot
+model PlayDay {
+  id       String   @id @map("_id") @db.ObjectId // derived from the fields that make a row unique, see playDay.ts
+  day      DateTime // 00:00 UTC
+  guildId  String
+  botId    String
+  playedBy String // user who requested
+  songId   String   @db.ObjectId
+  source   String // same as in Song
+  autoplay Boolean? // true when the bot picked the track
+  plays    Play[]
+
+  @@index([day])
+  @@index([guildId, day])
+  @@index([playedBy, day])
+}
+
+// Artist of a song link, looked up once for /wrapped
+model TrackArtist {
+  url       String   @id @map("_id")
+  names     String[] // empty when the platform has no public information
+  image     String?
+  checkedAt DateTime @default(now())
+}
+
+// Finished /wrapped of one person and year. Built once a day, so showing it is one read
+model WrappedRecap {
+  id      String   @id @map("_id") // "<year>:<userId>"
+  year    Int
+  userId  String
+  builtAt DateTime
+  data    Json
+}
+
+// Older plays, one row each. Nothing writes here any more: scripts/move-plays.ts moves them to PlayDay.
 model TrackPlay {
   id            String    @id @default(auto()) @map("_id") @db.ObjectId
   guildId       String

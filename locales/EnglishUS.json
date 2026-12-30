@@ -54,6 +54,104 @@
 			"description": "Get to know me better! Check my stats and info 🤖",
 			"content": "Bot Information:\n- **Operating System**: {osInfo}\n- **Uptime**: {osUptime}\n- **Hostname**: {osHostname}\n- **CPU Architecture**: {cpuInfo}\n- **CPU Usage**: {cpuUsed}%\n- **Memory Usage**: {memUsed} / {memTotal}\n- **Node Version**: {nodeVersion}\n- **Discord.js Version**: {discordJsVersion}\n- **Connected to** {guilds} guilds, {channels} channels, and {users} users\n- **Total Commands**: {commands}"
 		},
+		"wrapped": {
+			"description": "Your year in music: top songs, artists, hours and more 🎁",
+			"options": {
+				"year": "The year to look back on"
+			},
+			"errors": {
+				"year": "There is no Wrapped for that year. Choose a year from {from} to {to}.",
+				"closed": "No Wrapped is available right now. The next one opens on {date}."
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 Your year in music",
+				"songs": "🎵 Your top songs",
+				"artists": "🎤 Your top artists",
+				"months": "📅 Month by month",
+				"clock": "🕒 When you listen",
+				"habits": "🎧 Habits and fun facts"
+			},
+			"labels": {
+				"plays": "Songs played",
+				"time": "Listening time",
+				"songs": "Different songs",
+				"artists": "Different artists",
+				"active_days": "Active days",
+				"streak": "Longest streak (days)",
+				"place": "Place among all listeners",
+				"biggest_day": "Biggest day",
+				"session": "Longest session",
+				"top_song": "Song of the year",
+				"top_artist": "Artist of the year",
+				"first_song": "First song of the year",
+				"fan": "Fan ranking for your top song",
+				"repeat": "Most repeated in one day",
+				"only_mine": "Songs only you requested",
+				"by_hour": "By hour, in minutes (Vietnam time)",
+				"by_weekday": "By weekday, in minutes",
+				"busiest_hour": "Favourite hour",
+				"night": "At night (22:00 to 05:00)",
+				"weekend": "At the weekend",
+				"servers": "Servers",
+				"this_server": "Played in this server",
+				"listeners": "People listening (average)",
+				"skipped": "Stopped within 30 seconds",
+				"alone": "Played to an empty room",
+				"sources": "Sources",
+				"bots": "Your DJs",
+				"crowd": "Biggest audience",
+				"commands": "Commands used",
+				"playlists": "Saved playlists"
+			},
+			"updated": "Updated {time}",
+			"open": "Open on the web",
+			"minutes": "{n} min",
+			"place": "#{rank} of {total} (top {percent})",
+			"fan": "#{rank} of {total} people who requested it",
+			"songs_of_artist": "songs: {n}",
+			"playlists": "Playlists: {lists} · Songs: {songs}",
+			"notes": {
+				"none": "You did not request any songs in {year}.",
+				"thin": "There is not much data about you yet, so this Wrapped may be inaccurate. Use the bot more in {next} for a better one!",
+				"empty_rooms": "No listeners were recorded for your songs, so all of them are counted.",
+				"history": "Song history starts on {date}. Earlier songs are missing.",
+				"counting": "Counts the songs you requested, on all servers and all bots, up to now.",
+				"no_artists": "No artists found for your songs yet.",
+				"artists_loading": "Artists found for {percent} of your plays. The rest is still loading, so try again in a few minutes.",
+				"artists_coverage": "Artists found for {percent} of your plays."
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 The Newcomer",
+					"text": "Your story with the bot has only just begun."
+				},
+				"night_owl": {
+					"name": "🦉 The Night Owl",
+					"text": "While others sleep, your playlist is wide awake."
+				},
+				"early_bird": {
+					"name": "🌅 The Early Bird",
+					"text": "Your day starts with music."
+				},
+				"repeater": {
+					"name": "🔁 The Loyal Fan",
+					"text": "When you love a song, you really love it."
+				},
+				"explorer": {
+					"name": "🧭 The Explorer",
+					"text": "You almost never play the same song twice."
+				},
+				"weekender": {
+					"name": "🎉 The Weekender",
+					"text": "Saturday and Sunday belong to music."
+				},
+				"all_rounder": {
+					"name": "🎶 The All-Rounder",
+					"text": "Any time, any mood, any song."
+				}
+			}
+		},
 		"about": {
 			"description": "Learn about my story! Who made me and why 💡",
 			"fields": {

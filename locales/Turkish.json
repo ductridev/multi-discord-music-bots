@@ -43,6 +43,104 @@
 			"description": "Bot hakkında bilgi verir.",
 			"content": "Bot Bilgisi:\n- **İşletim Sistemi**: {osInfo}\n- **Çalışma Süresi**: {osUptime}\n- **Ana Bilgisayar Adı**: {osHostname}\n- **CPU Mimarisi**: {cpuInfo}\n- **CPU Kullanımı**: %{cpuUsed}\n- **Bellek Kullanımı**: {memUsed} / {memTotal}\n- **Node Versiyonu**: {nodeVersion}\n- **Discord.js Versiyonu**: {discordJsVersion}\n- {guilds} sunucuya, {channels} kanala ve {users} kullanıcıya bağlı\n- **Toplam Komutlar**: {commands}"
 		},
+		"wrapped": {
+			"description": "Müzikle geçen yılın: en çok dinlenen şarkılar, sanatçılar, saatler ve dahası 🎁",
+			"options": {
+				"year": "Geriye dönüp bakmak istediğin yıl"
+			},
+			"errors": {
+				"year": "O yıl için Wrapped yok. {from} ile {to} arasında bir yıl seç.",
+				"closed": "Şu anda açık bir Wrapped yok. Sıradaki {date} tarihinde açılıyor."
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 Müzikle geçen yılın",
+				"songs": "🎵 En çok dinlediğin şarkılar",
+				"artists": "🎤 En çok dinlediğin sanatçılar",
+				"months": "📅 Ay ay",
+				"clock": "🕒 Ne zaman dinliyorsun",
+				"habits": "🎧 Alışkanlıklar ve eğlenceli bilgiler"
+			},
+			"labels": {
+				"plays": "Çalınan şarkılar",
+				"time": "Dinleme süresi",
+				"songs": "Farklı şarkılar",
+				"artists": "Farklı sanatçılar",
+				"active_days": "Aktif günler",
+				"streak": "En uzun seri (gün)",
+				"place": "Tüm dinleyiciler arasındaki yerin",
+				"biggest_day": "En yoğun gün",
+				"session": "En uzun oturum",
+				"top_song": "Yılın şarkısı",
+				"top_artist": "Yılın sanatçısı",
+				"first_song": "Yılın ilk şarkısı",
+				"fan": "En sevdiğin şarkıda hayran sırası",
+				"repeat": "Bir günde en çok tekrar",
+				"only_mine": "Sadece senin istediğin şarkılar",
+				"by_hour": "Saate göre (dk, Vietnam saati)",
+				"by_weekday": "Haftanın gününe göre, dakika",
+				"busiest_hour": "Favori saat",
+				"night": "Geceleri (22:00 ile 05:00 arası)",
+				"weekend": "Hafta sonları",
+				"servers": "Sunucular",
+				"this_server": "Bu sunucuda çalınan",
+				"listeners": "Dinleyici (ortalama)",
+				"skipped": "30 saniyede durdurulan",
+				"alone": "Boş odada çalınan",
+				"sources": "Kaynaklar",
+				"bots": "DJ’lerin",
+				"crowd": "En büyük kitle",
+				"commands": "Kullanılan komutlar",
+				"playlists": "Kayıtlı playlistler"
+			},
+			"updated": "Güncellendi: {time}",
+			"open": "Web'de aç",
+			"minutes": "{n} dk",
+			"place": "{total} içinde #{rank} (ilk {percent})",
+			"fan": "Bunu isteyen {total} kişi arasında #{rank}",
+			"songs_of_artist": "şarkı: {n}",
+			"playlists": "Playlistler: {lists} · Şarkılar: {songs}",
+			"notes": {
+				"none": "{year} yılında hiç şarkı istemedin.",
+				"thin": "Hakkında henüz fazla veri yok, bu yüzden bu Wrapped doğru olmayabilir. Daha iyisi için {next} yılında botu daha çok kullan!",
+				"empty_rooms": "Şarkıların için dinleyici kaydedilmedi, bu yüzden hepsi sayıldı.",
+				"history": "Şarkı geçmişi {date} tarihinde başlıyor. Daha önceki şarkılar yok.",
+				"counting": "Tüm sunucularda ve tüm botlarda istediğin şarkıları şimdiye kadar sayar.",
+				"no_artists": "Şarkıların için henüz sanatçı bulunamadı.",
+				"artists_loading": "Çalınmalarının {percent} için sanatçı bulundu. Gerisi hâlâ yükleniyor, birkaç dakika sonra tekrar dene.",
+				"artists_coverage": "Çalınmalarının {percent} için sanatçı bulundu."
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 Yeni Gelen",
+					"text": "Botla hikâyen daha yeni başladı."
+				},
+				"night_owl": {
+					"name": "🦉 Gece Kuşu",
+					"text": "Herkes uyurken senin playlistin uyanık."
+				},
+				"early_bird": {
+					"name": "🌅 Erken Kalkan",
+					"text": "Günün müzikle başlıyor."
+				},
+				"repeater": {
+					"name": "🔁 Sadık Hayran",
+					"text": "Bir şarkıyı sevdin mi, gerçekten seversin."
+				},
+				"explorer": {
+					"name": "🧭 Kâşif",
+					"text": "Neredeyse hiç aynı şarkıyı iki kez çalmazsın."
+				},
+				"weekender": {
+					"name": "🎉 Hafta Sonu Severi",
+					"text": "Cumartesi ve pazar müziğin."
+				},
+				"all_rounder": {
+					"name": "🎶 Çok Yönlü",
+					"text": "Her zaman, her ruh hali, her şarkı."
+				}
+			}
+		},
 		"about": {
 			"description": "Bot hakkında bilgi gösterir.",
 			"fields": {

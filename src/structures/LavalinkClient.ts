@@ -2,6 +2,7 @@ import { LavalinkManager, type LavalinkNodeOptions, type SearchPlatform, type Se
 import { autoPlayFunction, requesterTransformer } from '../utils/functions/player';
 import { QueueStore } from './QueueStore';
 import type Lavamusic from './Lavamusic';
+import BotPlayer from './BotPlayer';
 
 export default class LavalinkClient extends LavalinkManager {
 	public client: Lavamusic;
@@ -22,6 +23,7 @@ export default class LavalinkClient extends LavalinkManager {
 				maxPreviousTracks: 1000,
 				queueStore,
 			},
+			playerClass: BotPlayer,
 			playerOptions: {
 				defaultSearchPlatform: client.env.SEARCH_ENGINE,
 				onDisconnect: {

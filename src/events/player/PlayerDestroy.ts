@@ -4,6 +4,8 @@ import { deleteNowPlayingMessage } from '../../utils/NowPlayingMessage';
 import { updateSetup } from '../../utils/SetupSystem';
 import { VoiceStateHelper } from '../../utils/VoiceStateHelper';
 import { PeriodicMessageSystem } from '../../utils/PeriodicMessageSystem';
+import { dashboardSocket } from '../../api/websocket/DashboardSocket';
+import { finishPlay } from '../../utils/database/trackPlay';
 
 export default class PlayerDestroy extends Event {
 	constructor(client: Lavamusic, file: string) {
@@ -13,6 +15,10 @@ export default class PlayerDestroy extends Event {
 	}
 
 	public async run(player: Player, _reason: string): Promise<void> {
+		// A destroyed player gets no trackEnd or queueEnd any more.
+		void finishPlay(this.client, player, 'destroyed');
+		dashboardSocket.playersChanged(player.guildId, this.client.childEnv.clientId);
+
 		const guild = this.client.guilds.cache.get(player.guildId);
 
 		// Stop live lyrics session if active
