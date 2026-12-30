@@ -29,17 +29,6 @@ export async function cleanupOldStats(daysToKeep: number = 30): Promise<number> 
   return result.count;
 }
 
-/**
- * Clean up old player history (keep last N days)
- */
-export async function cleanupOldHistory(daysToKeep: number = 90): Promise<number> {
-  const cutoffDate = new Date(Date.now() - daysToKeep * 24 * 60 * 60 * 1000);
-  const result = await prisma.playerHistory.deleteMany({
-    where: { playedAt: { lt: cutoffDate } }
-  });
-  return result.count;
-}
-
 // ==================== TemporaryAnnouncement Utilities ====================
 
 /**

@@ -7,8 +7,7 @@ import cron from 'node-cron';
 import Logger from '../structures/Logger';
 import {
   cleanupExpiredSessions,
-  cleanupOldStats,
-  cleanupOldHistory
+  cleanupOldStats
 } from '../utils/database';
 import {
   cleanupExpiredAnnouncements,
@@ -61,18 +60,6 @@ export function startCleanupScheduler() {
     }
   }));
 
-  // Monthly cleanup of old player history (runs on 1st of each month at 2 AM). TrackPlay replaced
-  // PlayerHistory, so nothing writes it any more and this empties it.
-  scheduledJobs.push(cron.schedule('0 2 1 * *', async () => {
-    try {
-      logger.info('Running monthly player history cleanup (keeping last 90 days)...');
-      const deleted = await cleanupOldHistory(90);
-      logger.success(`Cleaned up ${deleted} old history record(s)`);
-    } catch (error) {
-      logger.error('Failed to cleanup player history:', error);
-    }
-  }));
-
   // Daily cleanup of expired temporary announcements (runs at 3 AM)
   scheduledJobs.push(cron.schedule('0 3 * * *', async () => {
     try {
@@ -105,10 +92,9 @@ export async function runManualCleanup() {
   logger.info('🧹 Running manual database cleanup...');
 
   try {
-    const [sessions, stats, history, announcements, periodicTrackers] = await Promise.all([
+    const [sessions, stats, announcements, periodicTrackers] = await Promise.all([
       cleanupExpiredSessions(),
       cleanupOldStats(30),
-      cleanupOldHistory(90),
       cleanupExpiredAnnouncements(),
       cleanupOldPeriodicMessageTrackers(7)
     ]);
@@ -116,11 +102,10 @@ export async function runManualCleanup() {
     logger.success(`Manual cleanup complete:
       - Expired sessions: ${sessions}
       - Old stats: ${stats}
-      - Old history: ${history}
       - Expired announcements: ${announcements}
       - Old periodic message trackers: ${periodicTrackers}`);
 
-    return { sessions, stats, history, announcements, periodicTrackers };
+    return { sessions, stats, announcements, periodicTrackers };
   } catch (error) {
     logger.error('Manual cleanup failed:', error);
     throw error;
