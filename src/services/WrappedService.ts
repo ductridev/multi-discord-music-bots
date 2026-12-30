@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../database/prisma';
 import { T } from '../structures/I18n';
 import Logger from '../structures/Logger';
+import { dayOf } from '../utils/database/playDay';
 import cron from 'node-cron';
 import { Language } from '../types';
 import {
@@ -48,30 +49,34 @@ function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T>
 	return value;
 }
 
-const dateMatch = (year: number) => {
+/** One document per play of the year, as `play`, with its start as `at`. Leaves out songs that the bot picked itself. */
+const playsOf = (year: number, match: object) => {
 	const { from, to } = yearWindow(year);
-	return { $gte: { $date: from.toISOString() }, $lt: { $date: to.toISOString() } };
+	const end = { $lt: { $date: to.toISOString() } };
+	return [
+		{ $match: { day: { $gte: { $date: new Date(dayOf(from.getTime())).toISOString() }, ...end }, autoplay: { $ne: true }, ...match } },
+		{ $unwind: '$plays' },
+		{ $project: { guildId: 1, botId: 1, playedBy: 1, songId: 1, play: '$plays', at: { $add: ['$day', '$plays.t'] } } },
+		{ $match: { at: { $gte: { $date: from.toISOString() }, ...end } } },
+	];
 };
-
-/** Leaves out songs that the bot picked itself. */
-const REQUESTED = { autoplay: { $ne: true } };
 
 async function loadUser(userId: string, year: number) {
 	const { from, to } = yearWindow(year);
-	const [rows, commands, playlists] = await Promise.all([
+	const [plays, commands, playlists] = await Promise.all([
 		// Raw, because one person can have tens of thousands of plays.
-		prisma.trackPlay.aggregateRaw({
+		prisma.playDay.aggregateRaw({
 			pipeline: [
-				{ $match: { playedBy: userId, startedAt: dateMatch(year), ...REQUESTED } },
+				...playsOf(year, { playedBy: userId }),
 				{
 					$project: {
-						_id: 0, g: '$guildId', b: '$botId', u: '$trackUrl', t: '$trackName', a: '$author',
-						s: { $toDouble: '$startedAt' }, e: { $toDouble: '$endedAt' },
-						d: '$duration', l: '$listenerCount',
+						_id: 0, g: '$guildId', b: '$botId', id: { $toString: '$songId' }, s: { $toDouble: '$at' },
+						e: { $toDouble: { $add: ['$at', { $ifNull: ['$play.e', '$play.s'] }] } },
+						l: { $ifNull: ['$play.l', 0] }, c: { $gte: ['$play.l', 0] },
 					},
 				},
 			],
-		}) as unknown as Promise<PlayRow[]>,
+		}) as unknown as Promise<(Omit<PlayRow, 'u' | 't' | 'a' | 'd'> & { id: string })[]>,
 		prisma.commandUsage.groupBy({
 			by: ['commandName'],
 			where: { userId, usedAt: { gte: from, lt: to } },
@@ -79,6 +84,13 @@ async function loadUser(userId: string, year: number) {
 		}),
 		prisma.playlist.findMany({ where: { userId }, select: { tracks: true } }),
 	]);
+
+	const songs = await prisma.song.findMany({ where: { id: { in: [...new Set(plays.map((play) => play.id))] } } });
+	const byId = new Map(songs.map((song) => [song.id, song]));
+	const rows = plays.flatMap(({ id, ...play }) => {
+		const song = byId.get(id);
+		return song ? [{ ...play, u: song.url, t: song.title, a: song.author, d: song.duration }] : [];
+	});
 
 	return {
 		stats: computeWrapped(rows),
@@ -99,21 +111,20 @@ function countTracks(tracks: string | null): number {
 }
 
 async function loadCommunity(year: number) {
-	const bots = await prisma.botConfig.findMany({ select: { clientId: true, name: true } });
-	const fans = (await prisma.trackPlay.aggregateRaw({
+	const [bots, songs] = await Promise.all([
+		prisma.botConfig.findMany({ select: { clientId: true, name: true } }),
+		prisma.song.findMany({ select: { id: true, url: true } }),
+	]);
+	const urls = new Map(songs.map((song) => [song.id, song.url]));
+	const groups = (await prisma.playDay.aggregateRaw({
 		pipeline: [
-			{
-				$match: {
-					startedAt: dateMatch(year),
-					listenerCount: { $gt: 0 },
-					playedBy: { $nin: bots.map((bot) => bot.clientId) },
-					...REQUESTED,
-				},
-			},
-			{ $group: { _id: { u: '$trackUrl', p: '$playedBy' }, n: { $sum: 1 }, f: { $min: { $toDouble: '$startedAt' } } } },
-			{ $project: { _id: 0, u: '$_id.u', p: '$_id.p', n: 1, f: 1 } },
+			...playsOf(year, { playedBy: { $nin: bots.map((bot) => bot.clientId) } }),
+			{ $match: { 'play.l': { $gt: 0 } } },
+			{ $group: { _id: { u: '$songId', p: '$playedBy' }, n: { $sum: 1 }, f: { $min: { $toDouble: '$at' } } } },
+			{ $project: { _id: 0, u: { $toString: '$_id.u' }, p: '$_id.p', n: 1, f: 1 } },
 		],
 	})) as unknown as (SongFan & { f: number })[];
+	const fans = groups.map((group) => ({ ...group, u: urls.get(group.u) ?? group.u }));
 
 	void preloadArtists(fans);
 	return {

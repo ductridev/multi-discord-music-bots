@@ -1,11 +1,9 @@
 import { EmbedBuilder, type InteractionReplyOptions, type TextChannel } from 'discord.js';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../database/prisma';
 import { DEFAULT_LOCALE, T } from '../structures/I18n';
 import { runGuards } from './CommandGuards';
 import type Context from '../structures/Context';
 import type { Command, Lavamusic } from '../structures/index';
-
-const prisma = new PrismaClient();
 
 export type ReplyFn = (payload: InteractionReplyOptions & { content?: string }) => Promise<void>;
 

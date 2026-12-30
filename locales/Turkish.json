@@ -94,6 +94,7 @@
 				"playlists": "Kayıtlı playlistler"
 			},
 			"updated": "Güncellendi: {time}",
+			"open": "Web'de aç",
 			"minutes": "{n} dk",
 			"place": "{total} içinde #{rank} (ilk {percent})",
 			"fan": "Bunu isteyen {total} kişi arasında #{rank}",

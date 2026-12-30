@@ -50,7 +50,7 @@ export function startCleanupScheduler() {
     }
   }));
 
-  // Weekly cleanup of old stats (runs every Sunday at 1 AM)
+  // Weekly cleanup of old stats (runs every Sunday at 1 AM).
   scheduledJobs.push(cron.schedule('0 1 * * 0', async () => {
     try {
       logger.info('Running weekly stats cleanup (keeping last 30 days)...');
@@ -61,7 +61,8 @@ export function startCleanupScheduler() {
     }
   }));
 
-  // Monthly cleanup of old player history (runs on 1st of each month at 2 AM)
+  // Monthly cleanup of old player history (runs on 1st of each month at 2 AM). TrackPlay replaced
+  // PlayerHistory, so nothing writes it any more and this empties it.
   scheduledJobs.push(cron.schedule('0 2 1 * *', async () => {
     try {
       logger.info('Running monthly player history cleanup (keeping last 90 days)...');

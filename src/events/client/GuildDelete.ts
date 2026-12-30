@@ -13,12 +13,8 @@ export default class GuildDelete extends Event {
 	public async run(guild: Guild): Promise<void> {
 		if (!guild) return;
 
-		// Emit guild:leave event to dashboard
-		dashboardSocket.emitGuildLeave({
-			guildId: guild.id,
-			clientId: this.client.childEnv.clientId,
-			name: guild.name,
-		});
+		// Emit WebSocket event for dashboard
+		dashboardSocket.botsChanged(this.client.childEnv.clientId);
 
 		// Automatically remove this bot from the guild's preferences
 		try {

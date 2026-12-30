@@ -6,14 +6,17 @@ import {
   Client,
   ClientOptions,
   Collection,
+  DiscordAPIError,
   EmbedBuilder,
   Events,
   Interaction,
   PermissionsBitField,
-  REST,
+  RESTJSONErrorCodes,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
   Routes,
 } from "discord.js";
+import type { AutoPoster } from "topgg-autoposter";
+import { dashboardSocket } from "../api/websocket/DashboardSocket";
 import config from "../config";
 import ServerData from "../database/server";
 import { env } from "../env";
@@ -23,7 +26,7 @@ import { T, i18n, initI18n, localization } from "./I18n";
 import LavalinkClient from "./LavalinkClient";
 import Logger from "./Logger";
 import type { Command } from "./index";
-import { registerBot } from "..";
+import { activeBots, registerBot, sessionMap, voiceChannelMap } from "..";
 import { BotConfig } from "@prisma/client";
 import { PlayerSaver } from "./PlayerSaver";
 import { NodeSessionStore } from "./NodeSessionStore";
@@ -35,6 +38,7 @@ import { PeriodicMessageSystem } from "../utils/PeriodicMessageSystem";
 import { TemporaryAnnouncementService } from "../services/TemporaryAnnouncementService";
 import { TranslationService } from "../services/TranslationService";
 import { stopCleanupScheduler } from "../services/DatabaseCleanup";
+import { saveSessions } from "../utils/functions/saveSessionsOnExit";
 
 export default class Lavamusic extends Client {
   public commands: Collection<string, any> = new Collection();
@@ -51,7 +55,6 @@ export default class Lavamusic extends Client {
   public env: typeof env = env;
   public childEnv: BotConfig = {} as BotConfig;
   public manager!: LavalinkClient;
-  public rest = new REST().setToken("");
   public playerSaver: PlayerSaver | null = null;
   public nodeSessions: NodeSessionStore | null = null;
   public timeoutListenersMap: Map<string, NodeJS.Timeout> = new Map();
@@ -62,6 +65,9 @@ export default class Lavamusic extends Client {
   public lavaSrcConfigService: LavaSrcConfigService | null = null;
   public youTubeConfigService: YouTubeConfigService | null = null;
   public liveLyricsService: LiveLyricsService | null = null;
+  public autoPoster: ReturnType<typeof AutoPoster> | null = null;
+  /** Set by the anti-crash plugin. Kept here because a hot reload replaces the plugin module. */
+  public processListeners: [event: string, listener: () => void][] = [];
   private registeredEventHandlers: Array<{
     name: string;
     handler: (...args: any[]) => void;
@@ -98,7 +104,7 @@ export default class Lavamusic extends Client {
     } else {
       this.logger.warn("Top.gg token not found!");
     }
-    this.rest = new REST().setToken(this.childEnv.token ?? "");
+    this.rest.setToken(this.childEnv.token ?? "");
     this.manager = new LavalinkClient(this);
     this.lavaSrcConfigService = new LavaSrcConfigService(this.manager);
     this.youTubeConfigService = new YouTubeConfigService(this.manager);
@@ -166,6 +172,97 @@ export default class Lavamusic extends Client {
           this.emit("setupButtons", interaction);
         }
       }
+    });
+  }
+
+  /**
+   * Take this bot offline and release everything it holds, without touching the other bots.
+   * Like a normal shutdown it keeps the saved players, queues, Lavalink sessions and 24/7
+   * settings, so the next start continues where the music stopped. Never throws.
+   */
+  public async stop(): Promise<void> {
+    // Stops the player events from deleting saved data, see PlayerDestroy
+    this.isShuttingDown = true;
+    // A handler that is still running would read its failing calls as a broken 24/7 channel
+    this.db.delete_247 = async () => {};
+
+    const { clientId } = this.childEnv;
+    const release = async (what: string, task: () => unknown) => {
+      try {
+        await task();
+      } catch (error) {
+        this.logger.error(`Failed to stop ${what}:`, error);
+      }
+    };
+
+    const players = new Set(this.manager?.players.values());
+    if (players.size) await release("sessions", saveSessions);
+
+    const index = activeBots.indexOf(this);
+    if (index !== -1) activeBots.splice(index, 1);
+
+    this.removeAllListeners();
+    this.on("error", () => {});
+    await release("the plugins", () => {
+      for (const error of this.shutdownPlugins()) this.logger.error(error);
+    });
+    this.autoPoster?.stop();
+
+    for (const timers of [this.timeoutListenersMap, this.timeoutSongsMap]) {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+    }
+    await release("live lyrics", () => this.liveLyricsService?.stopAllSessions());
+
+    for (const [guildId, channels] of voiceChannelMap) {
+      for (const [channelId, owner] of channels) {
+        if (owner === clientId) channels.delete(channelId);
+      }
+      if (channels.size === 0) voiceChannelMap.delete(guildId);
+    }
+    for (const sessions of sessionMap.values()) {
+      for (const [channelId, session] of sessions) {
+        // The form restoreSessions() loads, so /resumesession still works
+        if (typeof session !== "string" && players.has(session)) {
+          sessions.set(channelId, JSON.stringify(session.toJSON()));
+        }
+      }
+    }
+
+    await release("Lavalink", () => this.disconnectLavalink());
+    await release("the Discord connection", () => this.destroy());
+    await release("the player store", () => this.playerSaver?.close());
+    this.playerSaver = null;
+    await release("the node session store", () => this.nodeSessions?.close());
+    await release("the queue store", () => this.manager?.queueStore.close());
+
+    this.logger.info(`Stopped ${this.childEnv.name}`);
+    dashboardSocket.botsChanged(clientId);
+  }
+
+  private disconnectLavalink(): void {
+    if (!this.manager) return;
+
+    // Forget the players instead of destroying them: destroy() deletes the saved queue, and
+    // Lavalink keeps the session so that the next start can resume it.
+    this.manager.players.clear();
+    for (const node of [...this.manager.nodeManager.nodes.values()]) {
+      const socket = node["socket"];
+      node.destroy("BotStopped");
+      // Closing a socket that is still connecting emits an error, and destroy() removed the listeners
+      socket?.on("error", () => {});
+    }
+  }
+
+  public applyPresence(): void {
+    this.user?.setPresence({
+      activities: [
+        {
+          name: this.childEnv.activity ?? 'Tui tên Bô',
+          type: this.childEnv.activityType as any,
+        },
+      ],
+      status: this.childEnv.status as any,
     });
   }
 
@@ -311,18 +408,19 @@ export default class Lavamusic extends Client {
     await Promise.all(
       stay.map(async (s) => {
         try {
-          const guild = await this.guilds.fetch(s.guildId).catch(() => null);
-          if (!guild) {
-            await this.db.delete_247(s.guildId, this.childEnv.clientId);
-            return;
-          }
-
-          const channel = await guild.channels.fetch(s.voiceId).catch(() => null);
-          if (!channel) {
-            await this.db.delete_247(s.guildId, this.childEnv.clientId);
-          }
+          const guild = await this.guilds.fetch(s.guildId);
+          await guild.channels.fetch(s.voiceId);
         } catch (error) {
-          await this.db.delete_247(s.guildId, this.childEnv.clientId);
+          // A Discord fault or a rejected token says nothing about the channel, so keep the setting
+          const isGone =
+            error instanceof DiscordAPIError &&
+            [
+              RESTJSONErrorCodes.UnknownGuild,
+              RESTJSONErrorCodes.UnknownChannel,
+              RESTJSONErrorCodes.MissingAccess,
+            ].includes(Number(error.code));
+          if (isGone) await this.db.delete_247(s.guildId, this.childEnv.clientId);
+          else this.logger.warn(`Could not check the 24/7 channel of guild ${s.guildId}:`, error);
         }
       })
     );
@@ -508,30 +606,37 @@ export default class Lavamusic extends Client {
     }
   }
 
-  public async reloadPlugins(): Promise<{ success: boolean; loaded: number; errors: string[] }> {
+  private shutdownPlugins(): string[] {
     const errors: string[] = [];
     const pluginsDir = path.join(process.cwd(), 'dist', 'plugin', 'plugins');
 
-    try {
-      // Shutdown existing plugins
-      if (fs.existsSync(pluginsDir)) {
-        const files = fs.readdirSync(pluginsDir).filter(f => f.endsWith('.js'));
-        for (const file of files) {
-          const pluginPath = path.join(pluginsDir, file);
-          try {
-            const cached = require.cache[require.resolve(pluginPath)];
-            if (cached) {
-              const plugin = cached.exports.default;
-              if (plugin?.shutdown) {
-                plugin.shutdown(this);
-                this.logger.info(`Shutdown plugin: ${plugin.name}`);
-              }
+    if (fs.existsSync(pluginsDir)) {
+      const files = fs.readdirSync(pluginsDir).filter(f => f.endsWith('.js'));
+      for (const file of files) {
+        const pluginPath = path.join(pluginsDir, file);
+        try {
+          const cached = require.cache[require.resolve(pluginPath)];
+          if (cached) {
+            const plugin = cached.exports.default;
+            if (plugin?.shutdown) {
+              plugin.shutdown(this);
+              this.logger.info(`Shutdown plugin: ${plugin.name}`);
             }
-          } catch (e: any) {
-            errors.push(`Shutdown error for ${file}: ${e.message}`);
           }
+        } catch (e: any) {
+          errors.push(`Shutdown error for ${file}: ${e.message}`);
         }
       }
+    }
+    return errors;
+  }
+
+  public async reloadPlugins(): Promise<{ success: boolean; loaded: number; errors: string[] }> {
+    const errors: string[] = [];
+
+    try {
+      // Shutdown existing plugins
+      errors.push(...this.shutdownPlugins());
 
       // Clear cache and re-load
       this.clearRequireCache(path.join(process.cwd(), 'dist', 'plugin'));

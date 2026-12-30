@@ -1,5 +1,5 @@
 # Stage 1: Build TypeScript
-FROM node:23-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /opt/lavamusic
 
@@ -21,7 +21,7 @@ COPY --chown=node:node . .
 RUN npx prisma generate && npm run build
 
 # Stage 2: Production image
-FROM node:23-alpine
+FROM node:24-alpine
 
 ENV NODE_ENV=production \
     PORT=80 \

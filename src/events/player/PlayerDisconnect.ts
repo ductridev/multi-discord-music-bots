@@ -3,6 +3,7 @@ import type { Player } from 'lavalink-client';
 import { Event, type Lavamusic } from '../../structures/index';
 import { deleteNowPlayingMessage } from '../../utils/NowPlayingMessage';
 import { updateSetup } from '../../utils/SetupSystem';
+import { finishPlay } from '../../utils/database/trackPlay';
 
 export default class PlayerDisconnect extends Event {
 	constructor(client: Lavamusic, file: string) {
@@ -12,6 +13,8 @@ export default class PlayerDisconnect extends Event {
 	}
 
 	public async run(player: Player, _voiceChannelId: string): Promise<void> {
+		void finishPlay(this.client, player, 'disconnected');
+
 		const guild = this.client.guilds.cache.get(player.guildId);
 		if (!guild) return;
 		const locale = await this.client.db.getLanguage(player.guildId);

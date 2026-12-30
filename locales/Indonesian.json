@@ -94,6 +94,7 @@
 				"playlists": "Playlist tersimpan"
 			},
 			"updated": "Diperbarui {time}",
+			"open": "Buka di web",
 			"minutes": "{n} menit",
 			"place": "#{rank} dari {total} (top {percent})",
 			"fan": "#{rank} dari {total} orang yang memintanya",

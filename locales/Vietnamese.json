@@ -140,6 +140,7 @@
 				"playlists": "Playlist đã lưu"
 			},
 			"updated": "Cập nhật {time}",
+			"open": "Mở trên web",
 			"minutes": "{n} phút",
 			"place": "#{rank} trên {total} (top {percent})",
 			"fan": "#{rank} trên {total} người từng yêu cầu bài này",

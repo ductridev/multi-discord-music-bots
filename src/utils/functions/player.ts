@@ -1,36 +1,11 @@
 import type { Player, SearchResult, Track, UnresolvedSearchResult } from 'lavalink-client';
 import type { Requester } from '../../types';
+import { normaliseRequester } from './requester';
 import { Lavamusic } from '../../structures';
 import { vcLocks, voiceChannelMap, sessionMap, getStateManager } from '../..';
 
-/**
- * Transforms a requester into a standardized requester object.
- *
- * @param {any} requester The requester to transform. Can be a string, a user, or an object with
- *                        the keys `id`, `username`, and `avatarURL`.
- * @returns {Requester} The transformed requester object.
- */
-export const requesterTransformer = (requester: any, client: Lavamusic): Requester => {
-	// if it's already the transformed requester
-	if (typeof requester === 'object' && 'avatar' in requester && Object.keys(requester).length === 3)
-		return requester as Requester;
-	// if it's still a string
-	if (typeof requester === 'object' && 'displayAvatarURL' in requester) {
-		// it's a user
-		return {
-			id: requester.id,
-			username: requester.username,
-			avatarURL: requester.displayAvatarURL({ extension: 'png' }),
-			discriminator: requester.discriminator,
-		};
-	}
-	return {
-		id: client.user?.id ?? '',
-		username: client.user?.username ?? '',
-		avatarURL: client.user?.displayAvatarURL({ extension: 'png' }),
-		discriminator: client.user?.discriminator,
-	};
-};
+export const requesterTransformer = (requester: any, client: Lavamusic): Requester =>
+	normaliseRequester(requester, client.user);
 
 /**
  * Function that will be called when the autoplay feature is enabled and the queue
@@ -140,7 +115,9 @@ export async function autoPlayFunction(player: Player, lastTrack?: Track): Promi
 			lastTrack.requester,
 		);
 		if (res.tracks.length > 0) {
-			const track = res.tracks.filter(v => v.info.identifier !== lastTrack.info.identifier)[0];
+			const track = (res.tracks as Track[]).filter(v => v.info.identifier !== lastTrack.info.identifier)[0];
+			if (!track) return;
+			track.pluginInfo.clientData = { ...(track.pluginInfo.clientData || {}), fromAutoplay: true };
 			await player.queue.add(track);
 		}
 	}

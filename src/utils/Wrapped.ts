@@ -20,6 +20,8 @@ export interface PlayRow {
 	d: number;
 	/** People in the voice channel */
 	l: number;
+	/** The head count includes people who left during the song. Older rows only have the count at its end */
+	c?: boolean;
 }
 
 /** How often one person requested one song, over all servers and bots. */
@@ -109,7 +111,7 @@ export function computeWrapped(allRows: PlayRow[]) {
 	const heard = rows.filter((row) => {
 		const before = previous.get(playerOf(row));
 		previous.set(playerOf(row), row);
-		return row.l > 0 || (!!before && before.l > 0 && row.s - ends.get(before)! < 60_000);
+		return row.l > 0 || (!row.c && !!before && before.l > 0 && row.s - ends.get(before)! < 60_000);
 	});
 	const countsEmptyRooms = heard.length === 0 && rows.length > 0;
 

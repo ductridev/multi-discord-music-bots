@@ -361,4 +361,12 @@ export class JSONStore {
         this.data.delete(key);
         await this.enqueueWrite(() => writeFile(this.filePath, this.mapToJSON(this.data), "utf-8"));
     }
+
+    /** Finish pending writes and release the Redis connection. */
+    public async close(): Promise<void> {
+        await this.loadPromise.catch(() => {});
+        await this.writeChain;
+        // disconnect() also ends the reconnect loop when Redis is unreachable
+        await this.redis?.quit().catch(() => this.redis?.disconnect());
+    }
 }

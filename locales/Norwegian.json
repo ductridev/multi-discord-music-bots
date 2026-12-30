@@ -94,6 +94,7 @@
 				"playlists": "Lagrede spillelister"
 			},
 			"updated": "Oppdatert {time}",
+			"open": "Åpne på nettet",
 			"minutes": "{n} min",
 			"place": "#{rank} av {total} (topp {percent})",
 			"fan": "#{rank} av {total} som ba om den",

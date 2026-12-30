@@ -94,6 +94,7 @@
 				"playlists": "सेव की गई प्लेलिस्ट"
 			},
 			"updated": "अपडेट: {time}",
+			"open": "वेब पर खोलें",
 			"minutes": "{n} मिनट",
 			"place": "{total} में से #{rank} (टॉप {percent})",
 			"fan": "इसे माँगने वाले {total} लोगों में #{rank}",

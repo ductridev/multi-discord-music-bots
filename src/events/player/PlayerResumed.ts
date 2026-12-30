@@ -1,5 +1,6 @@
 import type { Player, Track } from 'lavalink-client';
 import { Event, type Lavamusic } from '../../structures/index';
+import { dashboardSocket } from '../../api/websocket/DashboardSocket';
 
 export default class PlayerResumed extends Event {
     constructor(client: Lavamusic, file: string) {
@@ -10,6 +11,8 @@ export default class PlayerResumed extends Event {
 
     public async run(player: Player, track: Track): Promise<void> {
         if (!player || !track) return;
+
+        dashboardSocket.playersChanged(player.guildId, this.client.childEnv.clientId);
 
         // Handle live lyrics resume
         if (this.client.liveLyricsService) {

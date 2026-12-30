@@ -52,6 +52,11 @@ export class QueueStore implements QueueStoreManager {
 		await this.store.delete(guildId);
 	}
 
+	/** Finish pending writes and release the Redis connection. */
+	public close(): Promise<void> {
+		return this.store.close();
+	}
+
 	public stringify(value: StoredQueue | string): string {
 		return typeof value === "string" ? value : JSON.stringify(value);
 	}

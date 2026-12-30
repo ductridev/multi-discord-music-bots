@@ -1,82 +1,53 @@
-import { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import { BotController } from '../controllers/BotController';
-import { authenticateJWT, requireOwner, validateCSRF } from '../middleware/auth';
-import { canViewBot, canManageBot, auditLog } from '../middleware/permissions';
-import { apiRateLimiter, botManagementRateLimiter } from '../middleware/rateLimit';
-import type { CreateBotDTO, UpdateBotDTO } from '../types';
+import { recordAudit } from '../middleware/audit';
+import { botManagementRateLimiter } from '../middleware/rateLimit';
+import { botParamsSchema, createBotSchema, updateBotSchema } from '../middleware/validation';
 
+/** Session, request limit and CSRF token are checked in server.ts, for all routes below /api. */
 export async function botRoutes(fastify: FastifyInstance) {
-	// Apply rate limiting to all bot routes
-	fastify.addHook('preHandler', apiRateLimiter);
-
 	// Get all bots
-	fastify.get('/', { preHandler: [authenticateJWT] }, async (_request, reply) => {
-		const result = await BotController.getAllBots();
-		if (!result.success) {
-			return reply.status(500).send(result);
-		}
-		return reply.send(result);
-	});
+	fastify.get('/', async () => ({ success: true, data: await BotController.getAllBots() }));
 
 	// Get specific bot
-	fastify.get('/:id', { preHandler: [authenticateJWT, canViewBot] }, async (request, reply) => {
-		const { id } = request.params as { id: string };
-		const result = await BotController.getBotById(id);
-		if (!result.success) {
-			return reply.status(404).send(result);
-		}
-		return reply.send(result);
+	fastify.get('/:id', async request => {
+		const { id } = botParamsSchema.parse(request.params);
+		return { success: true, data: await BotController.getBot(id) };
 	});
 
-	// Create new bot (owner only with CSRF and audit)
-	fastify.post(
-		'/',
-		{ preHandler: [botManagementRateLimiter, authenticateJWT, requireOwner, validateCSRF, auditLog('bot.create')] },
-		async (request, reply) => {
-			const data = request.body as CreateBotDTO;
-			const result = await BotController.createBot(data);
-			if (!result.success) {
-				return reply.status(400).send(result);
-			}
-			return reply.status(201).send(result);
-		},
-	);
-
-	// Update bot (requires bot management permission with CSRF and audit)
-	fastify.patch(
-		'/:id',
-		{ preHandler: [botManagementRateLimiter, authenticateJWT, canManageBot, validateCSRF, auditLog('bot.update')] },
-		async (request, reply) => {
-			const { id } = request.params as { id: string };
-			const data = request.body as UpdateBotDTO;
-			const result = await BotController.updateBot(id, data);
-			if (!result.success) {
-				return reply.status(400).send(result);
-			}
-			return reply.send(result);
-		},
-	);
-
-	// Delete bot (owner only with CSRF and audit)
-	fastify.delete(
-		'/:id',
-		{ preHandler: [botManagementRateLimiter, authenticateJWT, requireOwner, validateCSRF, auditLog('bot.delete')] },
-		async (request, reply) => {
-			const { id } = request.params as { id: string };
-			const result = await BotController.deleteBot(id);
-		if (!result.success) {
-			return reply.status(400).send(result);
-		}
-		return reply.send(result);
+	// Create new bot
+	fastify.post('/', { onRequest: botManagementRateLimiter }, async (request, reply) => {
+		const body = createBotSchema.parse(request.body);
+		const bot = await BotController.createBot(body);
+		const { token: _token, ...details } = body;
+		await recordAudit(request, 'bot.create', bot.clientId, details);
+		return reply.status(201).send({ success: true, data: bot });
 	});
 
-	// Get bot stats
-	fastify.get('/:id/stats', { preHandler: [authenticateJWT] }, async (request, reply) => {
-		const { id } = request.params as { id: string };
-		const result = await BotController.getBotStats(id);
-		if (!result.success) {
-			return reply.status(404).send(result);
-		}
-		return reply.send(result);
+	// Update bot
+	fastify.patch('/:id', { onRequest: botManagementRateLimiter }, async request => {
+		const { id } = botParamsSchema.parse(request.params);
+		const body = updateBotSchema.parse(request.body);
+		const bot = await BotController.updateBot(id, body);
+		await recordAudit(request, 'bot.update', bot.clientId, body);
+		return { success: true, data: bot };
 	});
+
+	// Delete bot
+	fastify.delete('/:id', { onRequest: botManagementRateLimiter }, async request => {
+		const { id } = botParamsSchema.parse(request.params);
+		const clientId = await BotController.deleteBot(id);
+		await recordAudit(request, 'bot.delete', clientId);
+		return { success: true, data: null };
+	});
+
+	// Start, stop or restart a bot
+	for (const action of ['start', 'stop', 'restart'] as const) {
+		fastify.post(`/:id/${action}`, { onRequest: botManagementRateLimiter }, async request => {
+			const { id } = botParamsSchema.parse(request.params);
+			const bot = await BotController[`${action}Bot`](id);
+			await recordAudit(request, `bot.${action}`, bot.clientId);
+			return { success: true, data: bot };
+		});
+	}
 }

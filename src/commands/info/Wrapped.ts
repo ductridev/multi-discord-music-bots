@@ -11,6 +11,7 @@ import {
 	StringSelectMenuBuilder,
 	escapeMarkdown,
 } from 'discord.js';
+import { dashboardUrl } from '../../api/discordProfile';
 import { getCard, getRecap } from '../../services/WrappedService';
 import { Command, type Context, type Lavamusic } from '../../structures/index';
 import { FIRST_WRAPPED_YEAR, NIGHT_HOURS, type Recap, WRAPPED_TIME_ZONE, localYear, openWrappedYear } from '../../utils/Wrapped';
@@ -198,6 +199,12 @@ export default class Wrapped extends Command {
 			}
 			container.addTextDisplayComponents((display) => display.setContent(text(page) || '-'));
 
+			const web = new ButtonBuilder()
+				.setStyle(ButtonStyle.Link)
+				.setURL(`${dashboardUrl()}/wrapped?year=${year}`)
+				.setLabel(t('open'));
+			const buttons = new ActionRowBuilder<MessageActionRowComponentBuilder>();
+			container.addSeparatorComponents((separator) => separator);
 			if (controls) {
 				const at = pages.indexOf(page);
 				const button = (id: string, emoji: string, target: number) =>
@@ -205,16 +212,10 @@ export default class Wrapped extends Command {
 				const menu = new StringSelectMenuBuilder()
 					.setCustomId('page')
 					.addOptions(pages.map((value) => ({ value, label: t(`titles.${value}`).slice(0, 100), default: value === page })));
-				container
-					.addSeparatorComponents((separator) => separator)
-					.addActionRowComponents(
-						new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(menu),
-						new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-							button('back', client.emoji.page.back, at - 1),
-							button('next', client.emoji.page.next, at + 1),
-						),
-					);
+				container.addActionRowComponents(new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(menu));
+				buttons.addComponents(button('back', client.emoji.page.back, at - 1), button('next', client.emoji.page.next, at + 1));
 			}
+			container.addActionRowComponents(buttons.addComponents(web));
 			return {
 				components: [container],
 				files: card ? [new AttachmentBuilder(card, { name: file })] : [],

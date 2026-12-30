@@ -94,6 +94,7 @@
 				"playlists": "Сохранённые плейлисты"
 			},
 			"updated": "Обновлено {time}",
+			"open": "Открыть на сайте",
 			"minutes": "{n} мин",
 			"place": "#{rank} из {total} (топ {percent})",
 			"fan": "#{rank} из {total} человек, заказавших его",

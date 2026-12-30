@@ -96,6 +96,7 @@
 				"playlists": "已保存的播放列表"
 			},
 			"updated": "更新于 {time}",
+			"open": "在网页上打开",
 			"minutes": "{n} 分钟",
 			"place": "第 {rank} 名，共 {total} 人（前 {percent}）",
 			"fan": "第 {rank} 名，共 {total} 位点过这首歌的人",
