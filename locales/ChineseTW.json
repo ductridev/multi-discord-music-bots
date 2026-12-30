@@ -380,6 +380,30 @@
 			"now_playing": "正在播放",
 			"track_info": "[{title}]({uri}) - 請求者: <@{requester}>\n\n`{bar}`"
 		},
+		"watch": {
+			"description": "在語音頻道一起觀看影片 📺",
+			"options": {
+				"link": "影片連結或搜尋關鍵字",
+				"youtube_link": "YouTube 影片連結"
+			},
+			"messages": {
+				"ready": "點擊按鈕開啟 Watch Together，然後貼上此連結。",
+				"paused": "音樂已暫停，看完後使用 `/resume` 📺",
+				"button": "開啟 Watch Together",
+				"player_ready": "點擊按鈕開啟播放器。影片載入完成後會自動播放。",
+				"player_button": "開啟播放器",
+				"queued": "已加入播放清單，輪到時會自動播放。",
+				"pick": "點擊按鈕開啟播放器，然後在裡面搜尋或貼上連結。"
+			},
+			"errors": {
+				"invalid_link": "這不是 YouTube 影片連結！請傳送類似 https://youtu.be/... 的連結 📺",
+				"invite_failed": "無法在此開啟影片播放器。請確認我有權在你的語音頻道建立邀請，然後再試一次。",
+				"unsupported_link": "無法播放此連結。支援的網站：YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
+				"unavailable": "影片播放器暫時無法使用，請幾分鐘後再試。",
+				"busy": "目前開啟的影片過多，請幾分鐘後再試。",
+				"full": "播放清單已滿（50 部影片）。請先移除一些。"
+			}
+		},
 		"pause": {
 			"description": "暫停當前歌曲",
 			"successfully_paused": "已成功暫停歌曲。",

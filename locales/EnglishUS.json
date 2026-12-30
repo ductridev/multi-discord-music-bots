@@ -418,6 +418,30 @@
 			"now_playing": "Now Playing",
 			"track_info": "[{title}]({uri}) - Requested By: <@{requester}>\n\n`{bar}`"
 		},
+		"watch": {
+			"description": "Watch a video together in your voice channel 📺",
+			"options": {
+				"link": "Video link or what to search for",
+				"youtube_link": "YouTube video link"
+			},
+			"messages": {
+				"ready": "Click the button to open Watch Together, then paste this link there.",
+				"paused": "Music is paused; use `/resume` when you're done 📺",
+				"button": "Open Watch Together",
+				"player_ready": "Click the button to open the player. The video starts by itself once it's loaded.",
+				"player_button": "Open the player",
+				"queued": "Added to the playlist. It plays by itself when its turn comes.",
+				"pick": "Click the button to open the player, then search or paste a link there."
+			},
+			"errors": {
+				"invalid_link": "That's not a YouTube video link! Send one like https://youtu.be/... 📺",
+				"invite_failed": "I couldn't open the video player here. Check that I can create invites in your voice channel, then try again.",
+				"unsupported_link": "I can't play that link. Supported sites: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
+				"unavailable": "The video player isn't available right now. Try again in a few minutes.",
+				"busy": "Too many videos are open right now. Try again in a few minutes.",
+				"full": "The playlist is full (50 videos). Remove some first."
+			}
+		},
 		"pause": {
 			"description": "Pause the current song! Take a quick break ⏸️",
 			"successfully_paused": "Paused! Hit resume when you're ready ⏸️",

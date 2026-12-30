@@ -6,6 +6,7 @@ import cookie from '@fastify/cookie';
 import sensible from '@fastify/sensible';
 import { ZodError } from 'zod';
 import type { Lavamusic } from '../structures';
+import { prisma } from '../database/prisma';
 import { env } from '../env';
 import { StatsController } from './controllers/StatsController';
 import { dashboardSocket } from './websocket/DashboardSocket';
@@ -13,6 +14,7 @@ import { authRoutes } from './routes/auth';
 import { botRoutes } from './routes/bots';
 import { playerRoutes } from './routes/players';
 import { statsRoutes } from './routes/stats';
+import { watchRoutes } from './routes/watch';
 import { wrappedRoutes } from './routes/wrapped';
 import {
 	authenticateJWT,
@@ -145,6 +147,15 @@ export async function startApiServer(bots: Lavamusic[]): Promise<void> {
 			},
 			{ prefix: '/api' },
 		);
+
+		if (env.WATCH_SECRET) {
+			await fastify.register(watchRoutes, {
+				prefix: '/internal/watch',
+				bots,
+				secret: env.WATCH_SECRET,
+				savePlay: play => prisma.watchPlay.upsert({ ...play, select: { id: true } }),
+			});
+		}
 
 		fastify.addHook('preClose', async () => {
 			StatsController.stopRecording();

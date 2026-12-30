@@ -395,3 +395,29 @@ model TranslationCache {
   @@index([textHash])
   @@index([expiresAt])
 }
+
+// Videos watched together with /watch, kept for the yearly recap.
+// One row for a video in one session of a channel. Repeats raise its numbers, so a video in a loop adds no rows.
+model WatchPlay {
+  id        String        @id @map("_id") @db.ObjectId // made by the video player, so sending a row again only updates it
+  guildId   String?
+  channelId String
+  url       String
+  title     String
+  source    String // see src/utils/sites.ts
+  duration  Int // length of the video in seconds
+  addedBy   String? // null when Discord did not confirm who it was
+  startedAt DateTime // the first time
+  times     Int // how often it was on screen
+  seconds   Int // how long it was playing
+  crowd     Int // most people at once, also those Discord did not confirm
+  viewers   WatchViewer[]
+
+  @@index([startedAt])
+}
+
+// The names are short because they are saved again with every viewer.
+type WatchViewer {
+  u String // user
+  s Int // seconds watched
+}

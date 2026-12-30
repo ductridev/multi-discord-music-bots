@@ -65,6 +65,12 @@ const envSchema = z.object({
 	JWT_SECRET: z.string().optional(),
 	DISCORD_CLIENT_ID: z.string().optional(),
 	DISCORD_CLIENT_SECRET: z.string().optional(),
+	// Video player for /watch, which runs as its own service. Without both /watch opens Watch Together.
+	// Every bot needs Activities turned on in the Developer Portal.
+	// Where the service takes requests from the bot, for example http://watch-service:3011
+	WATCH_URL: z.string().url().optional(),
+	// The same as in the service.
+	WATCH_SECRET: z.string().min(32).optional(),
 });
 
 type Env = z.infer<typeof envSchema>;

@@ -408,6 +408,30 @@
 			"now_playing": "🎶 Đang phát",
 			"track_info": "[{title}]({uri}) - Yêu cầu bởi: <@{requester}>\n\n`{bar}`"
 		},
+		"watch": {
+			"description": "Cùng xem video trong kênh thoại 📺",
+			"options": {
+				"link": "Link video hoặc từ khóa tìm kiếm",
+				"youtube_link": "Link video YouTube"
+			},
+			"messages": {
+				"ready": "Bấm nút để mở Watch Together rồi dán link này vào.",
+				"paused": "Nhạc đang tạm dừng, xem xong thì dùng `/resume` nhé 📺",
+				"button": "Mở Watch Together",
+				"player_ready": "Bấm nút để mở trình phát. Video sẽ tự chạy khi tải xong.",
+				"player_button": "Mở trình phát",
+				"queued": "Đã thêm vào danh sách phát. Tới lượt là video tự chạy.",
+				"pick": "Bấm nút để mở trình phát, rồi tìm hoặc dán link trong đó."
+			},
+			"errors": {
+				"invalid_link": "Đây không phải link video YouTube! Gửi link kiểu https://youtu.be/... nhé 📺",
+				"invite_failed": "Mình không mở được trình phát video ở đây. Kiểm tra xem mình có quyền tạo lời mời trong kênh thoại của bạn không rồi thử lại nhé.",
+				"unsupported_link": "Mình không phát được link này. Các trang hỗ trợ: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
+				"unavailable": "Trình phát video hiện không khả dụng. Thử lại sau vài phút nhé.",
+				"busy": "Đang có quá nhiều video được mở. Thử lại sau vài phút nhé.",
+				"full": "Danh sách phát đã đầy (50 video). Hãy xóa bớt trước."
+			}
+		},
 		"pause": {
 			"description": "Dừng nhạc một chút! ⏸️",
 			"successfully_paused": "Đã tạm dừng! Gọi resume khi muốn nghe tiếp nhé ⏸️",
