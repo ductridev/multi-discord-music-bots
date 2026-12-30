@@ -332,6 +332,23 @@ model TrackPlay {
   @@index([botId, startedAt])
 }
 
+// Artist of a song link, looked up once for /wrapped
+model TrackArtist {
+  url       String   @id @map("_id")
+  names     String[] // empty when the platform has no public information
+  image     String?
+  checkedAt DateTime @default(now())
+}
+
+// Finished /wrapped of one person and year. Built once a day, so showing it is one read
+model WrappedRecap {
+  id      String   @id @map("_id") // "<year>:<userId>"
+  year    Int
+  userId  String
+  builtAt DateTime
+  data    Json
+}
+
 // Temporary Recurring Announcements
 // Time-limited announcements that recur at specified intervals and automatically expire
 model TemporaryAnnouncement {

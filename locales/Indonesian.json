@@ -43,6 +43,103 @@
 			"description": "Informasi tentang bot",
 			"content": "Informasi Bot:\n- **Sistem Operasi**: {osInfo}\n- **Uptime**: {osUptime}\n- **Nama Host**: {osHostname}\n- **Arsitektur CPU**: {cpuInfo}\n- **Penggunaan CPU**: {cpuUsed}%\n- **Penggunaan Memori**: {memUsed} / {memTotal}\n- **Versi Node**: {nodeVersion}\n- **Versi Discord**: {discordJsVersion}\n- **Terhubung ke** {guilds} guild, {channels} saluran, dan {users} pengguna\n- **Total command**: {commands}"
 		},
+		"wrapped": {
+			"description": "Setahun musikmu: lagu teratas, artis, jam, dan lainnya 🎁",
+			"options": {
+				"year": "Tahun yang ingin kamu lihat kembali"
+			},
+			"errors": {
+				"year": "Tidak ada Wrapped untuk tahun itu. Pilih tahun dari {from} sampai {to}.",
+				"closed": "Belum ada Wrapped yang tersedia saat ini. Yang berikutnya dibuka pada {date}."
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 Setahun musikmu",
+				"songs": "🎵 Lagu teratasmu",
+				"artists": "🎤 Artis teratasmu",
+				"months": "📅 Bulan demi bulan",
+				"clock": "🕒 Kapan kamu mendengarkan",
+				"habits": "🎧 Kebiasaan dan fakta seru"
+			},
+			"labels": {
+				"plays": "Lagu diputar",
+				"time": "Waktu mendengarkan",
+				"songs": "Lagu berbeda",
+				"artists": "Artis berbeda",
+				"active_days": "Hari aktif",
+				"streak": "Rentetan terlama (hari)",
+				"place": "Peringkat di antara semua pendengar",
+				"biggest_day": "Hari terpadat",
+				"session": "Sesi terlama",
+				"top_song": "Lagu tahun ini",
+				"top_artist": "Artis tahun ini",
+				"first_song": "Lagu pertama tahun ini",
+				"fan": "Peringkat fan lagu teratasmu",
+				"repeat": "Paling sering diulang sehari",
+				"only_mine": "Lagu yang hanya kamu minta",
+				"by_hour": "Per jam, menit (waktu Vietnam)",
+				"by_weekday": "Per hari, dalam menit",
+				"busiest_hour": "Jam favorit",
+				"night": "Malam hari (22:00 sampai 05:00)",
+				"weekend": "Di akhir pekan",
+				"servers": "Server",
+				"this_server": "Diputar di server ini",
+				"listeners": "Pendengar (rata-rata)",
+				"skipped": "Dihentikan dalam 30 detik",
+				"alone": "Diputar di ruangan kosong",
+				"sources": "Sumber",
+				"bots": "DJ-mu",
+				"crowd": "Pendengar terbanyak",
+				"commands": "Perintah digunakan",
+				"playlists": "Playlist tersimpan"
+			},
+			"updated": "Diperbarui {time}",
+			"minutes": "{n} menit",
+			"place": "#{rank} dari {total} (top {percent})",
+			"fan": "#{rank} dari {total} orang yang memintanya",
+			"songs_of_artist": "{n} lagu",
+			"playlists": "Playlist: {lists} · Lagu: {songs}",
+			"notes": {
+				"none": "Kamu belum meminta lagu apa pun di {year}.",
+				"thin": "Datamu belum banyak, jadi Wrapped ini mungkin kurang akurat. Pakai bot lebih sering di {next} untuk hasil yang lebih baik!",
+				"empty_rooms": "Tidak ada pendengar yang tercatat untuk lagumu, jadi semuanya dihitung.",
+				"history": "Riwayat lagu dimulai pada {date}. Lagu sebelumnya tidak tercatat.",
+				"counting": "Menghitung lagu yang kamu minta, di semua server dan semua bot, sampai sekarang.",
+				"no_artists": "Belum ada artis yang ditemukan untuk lagumu.",
+				"artists_loading": "Artis ditemukan untuk {percent} pemutaranmu. Sisanya masih dimuat, coba lagi dalam beberapa menit.",
+				"artists_coverage": "Artis ditemukan untuk {percent} pemutaranmu."
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 Si Pendatang Baru",
+					"text": "Ceritamu dengan bot baru saja dimulai."
+				},
+				"night_owl": {
+					"name": "🦉 Si Burung Hantu",
+					"text": "Saat yang lain tidur, playlist-mu masih terjaga."
+				},
+				"early_bird": {
+					"name": "🌅 Si Bangun Pagi",
+					"text": "Harimu dimulai dengan musik."
+				},
+				"repeater": {
+					"name": "🔁 Fan Setia",
+					"text": "Kalau sudah suka lagu, kamu benar-benar suka."
+				},
+				"explorer": {
+					"name": "🧭 Si Penjelajah",
+					"text": "Kamu hampir tidak pernah memutar lagu yang sama dua kali."
+				},
+				"weekender": {
+					"name": "🎉 Si Akhir Pekan",
+					"text": "Sabtu dan Minggu milik musik."
+				},
+				"all_rounder": {
+					"name": "🎶 Si Serba Bisa",
+					"text": "Kapan saja, mood apa saja, lagu apa saja."
+				}
+			}
+		},
 		"about": {
 			"description": "Menampilkan informasi tentang bot",
 			"fields": {

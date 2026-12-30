@@ -43,6 +43,103 @@
 			"description": "봇에 대한 정보를 표시해요",
 			"content": "봇 정보:\n- **운영 체제**: {osInfo}\n- **업타임**: {osUptime}\n- **호스트 이름**: {osHostname}\n- **CPU 아키텍처**: {cpuInfo}\n- **CPU 사용량**: {cpuUsed}%\n- **메모리 사용량**: {memUsed} / {memTotal}\n- **Node 버전**: {nodeVersion}\n- **Discord.js 버전**: {discordJsVersion}\n- 서버 {guilds}개, 채널 {channels}개, 유저 {users}명\n- **명령어 수**: {commands}개"
 		},
+		"wrapped": {
+			"description": "한 해 동안의 음악: 인기 노래, 아티스트, 청취 시간 등 🎁",
+			"options": {
+				"year": "돌아볼 연도"
+			},
+			"errors": {
+				"year": "해당 연도의 Wrapped는 없어요. {from}년부터 {to}년 사이에서 골라 주세요.",
+				"closed": "지금은 볼 수 있는 Wrapped가 없어요. 다음 Wrapped는 {date}에 열려요."
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 나의 한 해 음악",
+				"songs": "🎵 가장 많이 들은 노래",
+				"artists": "🎤 가장 많이 들은 아티스트",
+				"months": "📅 월별 기록",
+				"clock": "🕒 언제 듣나요",
+				"habits": "🎧 습관과 재미있는 사실"
+			},
+			"labels": {
+				"plays": "재생한 노래 수",
+				"time": "청취 시간",
+				"songs": "서로 다른 노래 수",
+				"artists": "서로 다른 아티스트 수",
+				"active_days": "활동한 날",
+				"streak": "최장 연속 일수",
+				"place": "전체 청취자 중 순위",
+				"biggest_day": "가장 많이 들은 날",
+				"session": "가장 긴 세션",
+				"top_song": "올해의 노래",
+				"top_artist": "올해의 아티스트",
+				"first_song": "올해 첫 노래",
+				"fan": "최애 노래 팬 순위",
+				"repeat": "하루 최다 반복",
+				"only_mine": "나만 신청한 노래",
+				"by_hour": "시간대별 (분, 베트남 시간)",
+				"by_weekday": "요일별 (분)",
+				"busiest_hour": "가장 좋아하는 시간대",
+				"night": "밤 (22:00부터 05:00까지)",
+				"weekend": "주말",
+				"servers": "서버 수",
+				"this_server": "이 서버에서 재생",
+				"listeners": "평균 청취자 수",
+				"skipped": "30초 안에 중지",
+				"alone": "빈 방에서 재생",
+				"sources": "출처",
+				"bots": "나의 DJ",
+				"crowd": "최대 청중",
+				"commands": "사용한 명령어",
+				"playlists": "저장한 플레이리스트"
+			},
+			"updated": "업데이트: {time}",
+			"minutes": "{n}분",
+			"place": "{total}명 중 {rank}위 (상위 {percent})",
+			"fan": "신청한 {total}명 중 {rank}위",
+			"songs_of_artist": "{n}곡",
+			"playlists": "플레이리스트: {lists} · 노래: {songs}",
+			"notes": {
+				"none": "{year}년에 신청한 노래가 없어요.",
+				"thin": "아직 데이터가 많지 않아서 이 Wrapped는 정확하지 않을 수 있어요. {next}년에 봇을 더 많이 써서 더 나은 Wrapped를 만들어 보세요!",
+				"empty_rooms": "내 노래에 대한 청취자 기록이 없어서 모든 재생을 포함했어요.",
+				"history": "노래 기록은 {date}부터 시작돼요. 그 이전 노래는 없어요.",
+				"counting": "모든 서버와 모든 봇에서 내가 신청한 노래를 지금까지 집계해요.",
+				"no_artists": "내 노래의 아티스트를 아직 찾지 못했어요.",
+				"artists_loading": "재생의 {percent}에서 아티스트를 찾았어요. 나머지는 아직 불러오는 중이니 몇 분 뒤에 다시 시도해 주세요.",
+				"artists_coverage": "재생의 {percent}에서 아티스트를 찾았어요."
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 뉴페이스",
+					"text": "봇과의 이야기는 이제 막 시작됐어요."
+				},
+				"night_owl": {
+					"name": "🦉 올빼미",
+					"text": "다들 잠든 사이에도 플레이리스트는 깨어 있어요."
+				},
+				"early_bird": {
+					"name": "🌅 아침형 인간",
+					"text": "하루를 음악으로 시작해요."
+				},
+				"repeater": {
+					"name": "🔁 의리파 팬",
+					"text": "한번 좋아하면 끝까지 좋아해요."
+				},
+				"explorer": {
+					"name": "🧭 탐험가",
+					"text": "같은 노래를 두 번 듣는 일은 거의 없어요."
+				},
+				"weekender": {
+					"name": "🎉 주말 파티러",
+					"text": "토요일과 일요일은 음악의 시간."
+				},
+				"all_rounder": {
+					"name": "🎶 올라운더",
+					"text": "언제든, 어떤 기분이든, 어떤 노래든."
+				}
+			}
+		},
 		"about": {
 			"description": "봇에 대한 정보를 확인해요",
 			"fields": {

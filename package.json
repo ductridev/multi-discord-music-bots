@@ -64,11 +64,13 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@expo-google-fonts/be-vietnam-pro": "^0.4.1",
     "@fastify/cookie": "^11.1.2",
     "@fastify/cors": "^11.3.0",
     "@fastify/helmet": "^13.1.1",
     "@fastify/jwt": "^10.2.2",
     "@fastify/sensible": "^6.0.5",
+    "@napi-rs/canvas": "^1.2.1",
     "@prisma/client": "^6.19.0",
     "@swc/core": "^1.16.2",
     "@top-gg/sdk": "^3.1.6",

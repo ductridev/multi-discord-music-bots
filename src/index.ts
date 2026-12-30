@@ -8,6 +8,7 @@ import { ShardStateManager } from './structures/ShardStateManager';
 import { startApiServer } from './api/server';
 import { PeriodicMessageSystem } from './utils/PeriodicMessageSystem';
 import { startCleanupScheduler } from './services/DatabaseCleanup';
+import { startWrappedScheduler } from './services/WrappedService';
 import { TemporaryAnnouncementService } from './services/TemporaryAnnouncementService';
 import Logger from './structures/Logger';
 
@@ -248,6 +249,7 @@ try {
 					await startApiServer(activeBots);
 					// Start database cleanup scheduler after API server is up
 					startCleanupScheduler();
+					startWrappedScheduler();
 				} catch (error) {
 					logger.error('[API] Failed to start API server:', error);
 				}

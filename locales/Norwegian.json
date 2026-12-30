@@ -43,6 +43,103 @@
 			"description": "Informasjon om boten",
 			"content": "Botinformasjon:\n- **Operativsystem**: {osInfo}\n- **Oppetid**: {osUptime}\n- **Vertsnavn**: {osHostname}\n- **CPU-arkitektur**: {cpuInfo}\n- **CPU-bruk**: {cpuUsed}%\n- **Minnebruk**: {memUsed} / {memTotal}\n- **Nodeversjon**: {nodeVersion}\n- **Discord-versjon**: {discordJsVersion}\n- **Tilkoblet** {guilds} servere, {channels} kanaler og {users} brukere\n- **Totalt antall kommandoer**: {commands}"
 		},
+		"wrapped": {
+			"description": "Musikkåret ditt: toppsanger, artister, timer og mer 🎁",
+			"options": {
+				"year": "Året du vil se tilbake på"
+			},
+			"errors": {
+				"year": "Det finnes ingen Wrapped for det året. Velg et år fra {from} til {to}.",
+				"closed": "Ingen Wrapped er tilgjengelig akkurat nå. Den neste åpner {date}."
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 Musikkåret ditt",
+				"songs": "🎵 Toppsangene dine",
+				"artists": "🎤 Toppartistene dine",
+				"months": "📅 Måned for måned",
+				"clock": "🕒 Når du lytter",
+				"habits": "🎧 Vaner og artige fakta"
+			},
+			"labels": {
+				"plays": "Spilte sanger",
+				"time": "Lyttetid",
+				"songs": "Ulike sanger",
+				"artists": "Ulike artister",
+				"active_days": "Aktive dager",
+				"streak": "Lengste rekke (dager)",
+				"place": "Plassering blant alle lyttere",
+				"biggest_day": "Største dag",
+				"session": "Lengste økt",
+				"top_song": "Årets sang",
+				"top_artist": "Årets artist",
+				"first_song": "Årets første sang",
+				"fan": "Fanrangering for toppsangen",
+				"repeat": "Mest gjentatt på én dag",
+				"only_mine": "Sanger bare du ba om",
+				"by_hour": "Per time (min, tid i Vietnam)",
+				"by_weekday": "Per ukedag, i minutter",
+				"busiest_hour": "Favorittime",
+				"night": "Om natten (22:00 til 05:00)",
+				"weekend": "I helgene",
+				"servers": "Servere",
+				"this_server": "Spilt på denne serveren",
+				"listeners": "Lyttere (gjennomsnitt)",
+				"skipped": "Stoppet innen 30 sekunder",
+				"alone": "Spilt for et tomt rom",
+				"sources": "Kilder",
+				"bots": "DJ-ene dine",
+				"crowd": "Største publikum",
+				"commands": "Brukte kommandoer",
+				"playlists": "Lagrede spillelister"
+			},
+			"updated": "Oppdatert {time}",
+			"minutes": "{n} min",
+			"place": "#{rank} av {total} (topp {percent})",
+			"fan": "#{rank} av {total} som ba om den",
+			"songs_of_artist": "sanger: {n}",
+			"playlists": "Spillelister: {lists} · Sanger: {songs}",
+			"notes": {
+				"none": "Du ba ikke om noen sanger i {year}.",
+				"thin": "Vi har ikke så mye data om deg ennå, så denne Wrapped kan være unøyaktig. Bruk boten mer i {next}, så blir den bedre!",
+				"empty_rooms": "Ingen lyttere ble registrert for sangene dine, så alle er med.",
+				"history": "Sanghistorikken starter {date}. Tidligere sanger mangler.",
+				"counting": "Teller sangene du ba om, på alle servere og alle boter, frem til nå.",
+				"no_artists": "Fant ingen artister for sangene dine ennå.",
+				"artists_loading": "Fant artister for {percent} av avspillingene dine. Resten lastes fortsatt, så prøv igjen om noen minutter.",
+				"artists_coverage": "Fant artister for {percent} av avspillingene dine."
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 Nykommeren",
+					"text": "Historien din med boten har bare så vidt startet."
+				},
+				"night_owl": {
+					"name": "🦉 Nattuglen",
+					"text": "Mens andre sover, er spillelisten din våken."
+				},
+				"early_bird": {
+					"name": "🌅 Morgenfuglen",
+					"text": "Dagen din starter med musikk."
+				},
+				"repeater": {
+					"name": "🔁 Den trofaste fanen",
+					"text": "Når du elsker en sang, elsker du den virkelig."
+				},
+				"explorer": {
+					"name": "🧭 Oppdageren",
+					"text": "Du spiller nesten aldri samme sang to ganger."
+				},
+				"weekender": {
+					"name": "🎉 Helgemennesket",
+					"text": "Lørdag og søndag tilhører musikken."
+				},
+				"all_rounder": {
+					"name": "🎶 Altmuligmannen",
+					"text": "Når som helst, uansett humør, uansett sang."
+				}
+			}
+		},
 		"about": {
 			"description": "Viser informasjon om boten",
 			"fields": {

@@ -43,6 +43,103 @@
 			"description": "Informations sur le bot",
 			"content": "Informations sur le bot:\n- **Système d'exploitation**: {osInfo}\n- **Temps de fonctionnement**: {osUptime}\n- **Nom d'hôte**: {osHostname}\n- **Architecture du processeur**: {cpuInfo}\n- **Utilisation du processeur**: {cpuUsed}%\n- **Utilisation de la mémoire**: {memUsed} / {memTotal}\n- **Version de Node**: {nodeVersion}\n- **Version de Discord**: {discordJsVersion}\n- **Connecté à** {guilds} guildes, {channels} canaux et {users} utilisateurs\n- **Nombre total de commandes**: {commands}"
 		},
+		"wrapped": {
+			"description": "Ton année en musique : titres, artistes, heures et plus encore 🎁",
+			"options": {
+				"year": "L’année à revisiter"
+			},
+			"errors": {
+				"year": "Il n’y a pas de Wrapped pour cette année. Choisis une année de {from} à {to}.",
+				"closed": "Aucun Wrapped n’est disponible pour le moment. Le prochain ouvre le {date}."
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 Ton année en musique",
+				"songs": "🎵 Tes titres préférés",
+				"artists": "🎤 Tes artistes préférés",
+				"months": "📅 Mois par mois",
+				"clock": "🕒 Quand tu écoutes",
+				"habits": "🎧 Habitudes et anecdotes"
+			},
+			"labels": {
+				"plays": "Titres écoutés",
+				"time": "Temps d’écoute",
+				"songs": "Titres différents",
+				"artists": "Artistes différents",
+				"active_days": "Jours actifs",
+				"streak": "Plus longue série (jours)",
+				"place": "Classement parmi les auditeurs",
+				"biggest_day": "Plus grosse journée",
+				"session": "Plus longue session",
+				"top_song": "Titre de l’année",
+				"top_artist": "Artiste de l’année",
+				"first_song": "Premier titre de l’année",
+				"fan": "Rang de fan de ton top titre",
+				"repeat": "Record de répétitions en un jour",
+				"only_mine": "Titres que toi seul as demandés",
+				"by_hour": "Par heure (min, heure du Vietnam)",
+				"by_weekday": "Par jour de semaine, en minutes",
+				"busiest_hour": "Heure préférée",
+				"night": "La nuit (22:00 à 05:00)",
+				"weekend": "Le week-end",
+				"servers": "Serveurs",
+				"this_server": "Écoutés sur ce serveur",
+				"listeners": "Auditeurs en moyenne",
+				"skipped": "Arrêtés avant 30 secondes",
+				"alone": "Joués devant une salle vide",
+				"sources": "Sources",
+				"bots": "Tes DJ",
+				"crowd": "Plus grand public",
+				"commands": "Commandes utilisées",
+				"playlists": "Playlists enregistrées"
+			},
+			"updated": "Mis à jour {time}",
+			"minutes": "{n} min",
+			"place": "#{rank} sur {total} (top {percent})",
+			"fan": "#{rank} sur {total} personnes l’ayant demandé",
+			"songs_of_artist": "titres : {n}",
+			"playlists": "Playlists : {lists} · Titres : {songs}",
+			"notes": {
+				"none": "Tu n’as demandé aucun titre en {year}.",
+				"thin": "On a encore peu de données sur toi, donc ce Wrapped peut être imprécis. Utilise davantage le bot en {next} pour un meilleur résultat !",
+				"empty_rooms": "Aucun auditeur n’a été enregistré pour tes titres, donc ils sont tous comptés.",
+				"history": "L’historique des titres commence le {date}. Les titres plus anciens sont absents.",
+				"counting": "Compte les titres que tu as demandés, sur tous les serveurs et avec tous les bots, jusqu’à maintenant.",
+				"no_artists": "Aucun artiste trouvé pour tes titres pour le moment.",
+				"artists_loading": "Artistes trouvés pour {percent} de tes écoutes. Le reste est en cours de chargement, réessaie dans quelques minutes.",
+				"artists_coverage": "Artistes trouvés pour {percent} de tes écoutes."
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 Le Nouveau",
+					"text": "L’aventure avec le bot ne fait que commencer."
+				},
+				"night_owl": {
+					"name": "🦉 Le Noctambule",
+					"text": "Pendant que les autres dorment, ta playlist veille."
+				},
+				"early_bird": {
+					"name": "🌅 Le Lève-tôt",
+					"text": "Ta journée commence en musique."
+				},
+				"repeater": {
+					"name": "🔁 Le Fan fidèle",
+					"text": "Quand tu aimes un titre, tu l’aimes vraiment."
+				},
+				"explorer": {
+					"name": "🧭 L’Explorateur",
+					"text": "Tu écoutes rarement deux fois le même titre."
+				},
+				"weekender": {
+					"name": "🎉 Le Fêtard du week-end",
+					"text": "Le samedi et le dimanche appartiennent à la musique."
+				},
+				"all_rounder": {
+					"name": "🎶 Le Touche-à-tout",
+					"text": "À toute heure, pour toute humeur, tout titre."
+				}
+			}
+		},
 		"about": {
 			"description": "Affiche des informations sur le bot",
 			"fields": {

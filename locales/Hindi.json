@@ -43,6 +43,103 @@
 			"description": "Bot ke baare mein jankari",
 			"content": "Bot Jankari:\n- **Operating System**: {osInfo}\n- **Uptime**: {osUptime}\n- **Hostname**: {osHostname}\n- **CPU Architecture**: {cpuInfo}\n- **CPU Upbhog**: {cpuUsed}%\n- **Smriti Upbhog**: {memUsed} / {memTotal}\n- **Node Sansकरण**: {nodeVersion}\n- **Discord Sansकरण**: {discordJsVersion}\n- **Se जुड़ा हुआ** {guilds} guilds, {channels} channels, aur {users} users\n- **Kul Commands**: {commands}"
 		},
+		"wrapped": {
+			"description": "तुम्हारा संगीत वाला साल: टॉप गाने, कलाकार, घंटे और बहुत कुछ 🎁",
+			"options": {
+				"year": "वह साल जिसे तुम देखना चाहते हो"
+			},
+			"errors": {
+				"year": "उस साल का कोई Wrapped नहीं है। {from} से {to} के बीच का साल चुनो।",
+				"closed": "अभी कोई Wrapped उपलब्ध नहीं है। अगला {date} को खुलेगा।"
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 तुम्हारा संगीत वाला साल",
+				"songs": "🎵 तुम्हारे टॉप गाने",
+				"artists": "🎤 तुम्हारे टॉप कलाकार",
+				"months": "📅 महीने दर महीने",
+				"clock": "🕒 तुम कब सुनते हो",
+				"habits": "🎧 आदतें और मज़ेदार बातें"
+			},
+			"labels": {
+				"plays": "चलाए गए गाने",
+				"time": "सुनने का समय",
+				"songs": "अलग-अलग गाने",
+				"artists": "अलग-अलग कलाकार",
+				"active_days": "सक्रिय दिन",
+				"streak": "सबसे लंबी स्ट्रीक (दिन)",
+				"place": "सभी श्रोताओं में स्थान",
+				"biggest_day": "सबसे व्यस्त दिन",
+				"session": "सबसे लंबा सेशन",
+				"top_song": "साल का गाना",
+				"top_artist": "साल का कलाकार",
+				"first_song": "साल का पहला गाना",
+				"fan": "टॉप गाने पर फ़ैन रैंक",
+				"repeat": "एक दिन में सबसे ज़्यादा दोहराया",
+				"only_mine": "सिर्फ़ तुमने माँगे गाने",
+				"by_hour": "घंटे के हिसाब से (मिनट, वियतनाम समय)",
+				"by_weekday": "वार के हिसाब से, मिनटों में",
+				"busiest_hour": "पसंदीदा घंटा",
+				"night": "रात में (22:00 से 05:00)",
+				"weekend": "वीकेंड पर",
+				"servers": "सर्वर",
+				"this_server": "इस सर्वर में चलाए गए",
+				"listeners": "सुनने वाले (औसत)",
+				"skipped": "30 सेकंड में बंद किए गए",
+				"alone": "खाली कमरे में चलाए गए",
+				"sources": "स्रोत",
+				"bots": "तुम्हारे DJ",
+				"crowd": "सबसे बड़ी ऑडियंस",
+				"commands": "इस्तेमाल किए गए कमांड",
+				"playlists": "सेव की गई प्लेलिस्ट"
+			},
+			"updated": "अपडेट: {time}",
+			"minutes": "{n} मिनट",
+			"place": "{total} में से #{rank} (टॉप {percent})",
+			"fan": "इसे माँगने वाले {total} लोगों में #{rank}",
+			"songs_of_artist": "गाने: {n}",
+			"playlists": "प्लेलिस्ट: {lists} · गाने: {songs}",
+			"notes": {
+				"none": "तुमने {year} में कोई गाना नहीं माँगा।",
+				"thin": "अभी तुम्हारे बारे में ज़्यादा डेटा नहीं है, इसलिए यह Wrapped सटीक न हो सकता है। बेहतर Wrapped के लिए {next} में बॉट का ज़्यादा इस्तेमाल करो!",
+				"empty_rooms": "तुम्हारे गानों के लिए कोई श्रोता दर्ज नहीं हुआ, इसलिए सभी गाने गिने गए हैं।",
+				"history": "गानों का इतिहास {date} से शुरू होता है। उससे पहले के गाने उपलब्ध नहीं हैं।",
+				"counting": "अब तक, सभी सर्वरों और सभी बॉट्स पर तुम्हारे माँगे गए गाने गिने जाते हैं।",
+				"no_artists": "तुम्हारे गानों के लिए अभी कोई कलाकार नहीं मिला।",
+				"artists_loading": "तुम्हारे {percent} प्ले के कलाकार मिल गए हैं। बाकी अभी लोड हो रहे हैं, कुछ मिनट बाद फिर कोशिश करो।",
+				"artists_coverage": "तुम्हारे {percent} प्ले के कलाकार मिल गए हैं।"
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 नया सदस्य",
+					"text": "बॉट के साथ तुम्हारी कहानी अभी शुरू ही हुई है।"
+				},
+				"night_owl": {
+					"name": "🦉 रात का उल्लू",
+					"text": "जब बाकी सो जाते हैं, तुम्हारी प्लेलिस्ट जागती रहती है।"
+				},
+				"early_bird": {
+					"name": "🌅 सुबह का पंछी",
+					"text": "तुम्हारा दिन संगीत से शुरू होता है।"
+				},
+				"repeater": {
+					"name": "🔁 वफ़ादार फ़ैन",
+					"text": "जो गाना पसंद आए, उसे तुम बार-बार सुनते हो।"
+				},
+				"explorer": {
+					"name": "🧭 खोजी",
+					"text": "तुम लगभग कभी एक गाना दो बार नहीं सुनते।"
+				},
+				"weekender": {
+					"name": "🎉 वीकेंड वाला",
+					"text": "शनिवार और रविवार संगीत के नाम।"
+				},
+				"all_rounder": {
+					"name": "🎶 हर फ़न मौला",
+					"text": "कोई भी वक़्त, कोई भी मूड, कोई भी गाना।"
+				}
+			}
+		},
 		"about": {
 			"description": "Bot ke baare mein jankari dhakeye",
 			"fields": {

@@ -89,6 +89,103 @@
 			"content": "📊 **Thông tin về mình:**\n- **Hệ điều hành:** {osInfo}\n- **Thời gian hoạt động:** {osUptime}\n- **Máy chủ:** {osHostname}\n- **CPU:** {cpuInfo}\n- **Sử dụng CPU:** {cpuUsed}%\n- **RAM:** {memUsed} / {memTotal}\n- **Node.js:** {nodeVersion}\n- **Discord.js:** {discordJsVersion}\n- **Đang phục vụ:** {guilds} servers, {channels} kênh và {users} người dùng\n- **Tổng lệnh:** {commands}",
 			"description": "Xem thông số kỹ thuật và tình trạng hoạt động của mình! 📊"
 		},
+		"wrapped": {
+			"description": "Một năm âm nhạc của bạn: bài hát, nghệ sĩ, khung giờ và nhiều hơn nữa 🎁",
+			"options": {
+				"year": "Năm bạn muốn xem lại"
+			},
+			"errors": {
+				"year": "Không có Wrapped cho năm này. Hãy chọn năm từ {from} đến {to}.",
+				"closed": "Hiện chưa có Wrapped nào. Wrapped tiếp theo mở vào {date}."
+			},
+			"header": "{user} • Wrapped {year}",
+			"titles": {
+				"overview": "🎁 Một năm âm nhạc của bạn",
+				"songs": "🎵 Bài hát bạn nghe nhiều nhất",
+				"artists": "🎤 Nghệ sĩ bạn nghe nhiều nhất",
+				"months": "📅 Từng tháng một",
+				"clock": "🕒 Bạn nghe nhạc lúc nào",
+				"habits": "🎧 Thói quen và chuyện vui"
+			},
+			"labels": {
+				"plays": "Số lượt phát",
+				"time": "Thời gian nghe",
+				"songs": "Số bài khác nhau",
+				"artists": "Số nghệ sĩ khác nhau",
+				"active_days": "Số ngày nghe nhạc",
+				"streak": "Chuỗi ngày dài nhất",
+				"place": "Thứ hạng trong tất cả người nghe",
+				"biggest_day": "Ngày nghe nhiều nhất",
+				"session": "Phiên nghe dài nhất",
+				"top_song": "Bài hát của năm",
+				"top_artist": "Nghệ sĩ của năm",
+				"first_song": "Bài hát đầu tiên trong năm",
+				"fan": "Thứ hạng fan của bài bạn nghe nhiều nhất",
+				"repeat": "Nghe lại nhiều nhất trong một ngày",
+				"only_mine": "Những bài chỉ mình bạn yêu cầu",
+				"by_hour": "Theo giờ, tính bằng phút (giờ Việt Nam)",
+				"by_weekday": "Theo thứ, tính bằng phút",
+				"busiest_hour": "Khung giờ yêu thích",
+				"night": "Ban đêm (22:00 đến 05:00)",
+				"weekend": "Cuối tuần",
+				"servers": "Số server",
+				"this_server": "Phát trong server này",
+				"listeners": "Số người nghe trung bình",
+				"skipped": "Dừng trong 30 giây đầu",
+				"alone": "Phát khi phòng trống",
+				"sources": "Nguồn nhạc",
+				"bots": "DJ của bạn",
+				"crowd": "Đông người nghe nhất",
+				"commands": "Số lệnh đã dùng",
+				"playlists": "Playlist đã lưu"
+			},
+			"updated": "Cập nhật {time}",
+			"minutes": "{n} phút",
+			"place": "#{rank} trên {total} (top {percent})",
+			"fan": "#{rank} trên {total} người từng yêu cầu bài này",
+			"songs_of_artist": "{n} bài",
+			"playlists": "Playlist: {lists} · Bài hát: {songs}",
+			"notes": {
+				"none": "Bạn chưa yêu cầu bài hát nào trong năm {year}.",
+				"thin": "Chưa có nhiều dữ liệu về bạn nên Wrapped này có thể chưa chính xác. Hãy dùng bot nhiều hơn trong năm {next} để có Wrapped xịn hơn nhé!",
+				"empty_rooms": "Không ghi nhận người nghe cho các bài của bạn, nên tất cả lượt phát đều được tính.",
+				"history": "Lịch sử bài hát bắt đầu từ {date}. Các bài trước đó không có dữ liệu.",
+				"counting": "Tính các bài bạn yêu cầu, trên mọi server và mọi bot, đến thời điểm này.",
+				"no_artists": "Chưa tìm thấy nghệ sĩ cho các bài hát của bạn.",
+				"artists_loading": "Đã tìm thấy nghệ sĩ cho {percent} số lượt phát. Phần còn lại đang được tải, hãy thử lại sau vài phút.",
+				"artists_coverage": "Đã tìm thấy nghệ sĩ cho {percent} số lượt phát."
+			},
+			"personas": {
+				"newcomer": {
+					"name": "🌱 Người mới",
+					"text": "Câu chuyện của bạn với bot chỉ vừa bắt đầu."
+				},
+				"night_owl": {
+					"name": "🦉 Cú đêm",
+					"text": "Khi mọi người đã ngủ, playlist của bạn vẫn thức."
+				},
+				"early_bird": {
+					"name": "🌅 Người dậy sớm",
+					"text": "Ngày mới của bạn bắt đầu bằng âm nhạc."
+				},
+				"repeater": {
+					"name": "🔁 Fan trung thành",
+					"text": "Đã thích bài nào là bạn nghe đi nghe lại."
+				},
+				"explorer": {
+					"name": "🧭 Nhà thám hiểm",
+					"text": "Bạn hiếm khi nghe một bài đến lần thứ hai."
+				},
+				"weekender": {
+					"name": "🎉 Hội cuối tuần",
+					"text": "Thứ bảy và chủ nhật là của âm nhạc."
+				},
+				"all_rounder": {
+					"name": "🎶 Nghe tất",
+					"text": "Lúc nào cũng nghe, tâm trạng nào cũng có nhạc."
+				}
+			}
+		},
 		"clearqueue": {
 			"description": "Xóa sạch hàng chờ! Bắt đầu lại từ đầu nào 🗑️",
 			"messages": {
