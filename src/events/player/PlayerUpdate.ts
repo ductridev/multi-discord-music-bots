@@ -1,5 +1,8 @@
 import type { Player } from 'lavalink-client';
-import { Event, type Lavamusic } from '../../structures/index';
+// Direct imports (not structures/index) keep this module loadable in unit tests.
+import Event from '../../structures/Event';
+import type Lavamusic from '../../structures/Lavamusic';
+import { hasPlayableQueue } from '../../utils/ResumeState';
 
 export default class PlayerUpdate extends Event {
 	constructor(client: Lavamusic, file: string) {
@@ -28,6 +31,14 @@ export default class PlayerUpdate extends Event {
 			newPlayerData.options.instaUpdateFiltersFix ||
 			oldPlayer.options.vcRegion !== newPlayerData.options.vcRegion ||
 			oldPlayer.queue !== newPlayerData.queue;
+
+		// Rejoining voice after a restart fires this with a blank player before the saved queue is
+		// restored; saving it here would erase that queue. Stop and queue end save their own blank
+		// queue to the store first, so those still go through.
+		const store = this.client.manager.queueStore;
+		await store.ensureLoaded();
+		const stored = store.get(newPlayer.guildId);
+		if (!hasPlayableQueue(newPlayer.queue) && stored && hasPlayableQueue(store.parse(stored))) return;
 
 		if (shouldSave) {
 			// Save player queue

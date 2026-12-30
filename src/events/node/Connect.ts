@@ -1,10 +1,10 @@
 import type { LavalinkNode, LavalinkPlayer, LavalinkTrack, PlayerJson } from 'lavalink-client';
 import { Event, type Lavamusic } from '../../structures/index';
 import { sendLog } from '../../utils/BotLog';
-import { hasPlayableQueue } from '../../utils/ResumeState';
+import { hasPlayableQueue, restoreIdleVoice } from '../../utils/ResumeState';
 import { sessionMap, updateSession, voiceChannelMap } from '../..';
 import { TextBasedChannel, VoiceBasedChannel } from 'discord.js';
-import { SESSION_RESUME_TIMEOUT_S } from './Raw';
+import { hasLiveSession, SESSION_RESUME_TIMEOUT_S } from './Raw';
 
 export default class Connect extends Event {
 	// Track resume per node to avoid cross-node interference
@@ -33,6 +33,13 @@ export default class Connect extends Event {
 
 		updateSession.set(`${node.id}-${this.client.childEnv.clientId}`, interval);
 
+		// Everything below sends REST calls; before `ready` they would target the previous session.
+		// If `ready` never arrives the socket closes and the next 'connect' reruns this handler.
+		if (!(await this.waitForSession(node, 30e3))) {
+			this.client.logger.warn(`[LAVALINK RESUME] Node ${node.id} sent no ready within 30s, skipping recovery until it reconnects`);
+			return;
+		}
+
 		// Lavalink-only restart: the bot stayed up, so its players are still in memory
 		// but stranded on the now-dead session. Recover them immediately on the fresh
 		// session (deterministic check against fetchAllPlayers — no 7s fallback wait).
@@ -52,6 +59,7 @@ export default class Connect extends Event {
 
 		// Wait for all 247 reconnections to complete before scheduling fallback
 		const reconnectPromises: Promise<void>[] = [];
+		await this.client.playerSaver?.ensureLoaded();
 
 		for (const main of data as { guildId: string; textId: string; botClientId: string; voiceId: string }[]) {
 			if (this.client.childEnv.clientId !== main.botClientId) continue;
@@ -298,13 +306,13 @@ export default class Connect extends Event {
 		await player.queue.utils.save();
 	}
 
-	/** Poll until the node has a sessionId from its `ready` handshake (REST calls need it). */
+	/** Poll until this connection's `ready` handshake has arrived (REST calls need its session id). */
 	private async waitForSession(node: LavalinkNode, timeoutMs = 5000): Promise<boolean> {
 		const start = Date.now();
-		while (!node.sessionId && Date.now() - start < timeoutMs) {
+		while (!hasLiveSession(node) && Date.now() - start < timeoutMs) {
 			await new Promise((resolve) => setTimeout(resolve, 50));
 		}
-		return !!node.sessionId;
+		return hasLiveSession(node);
 	}
 
 	/**
@@ -342,10 +350,20 @@ export default class Connect extends Event {
 
 		for (const player of mine) {
 			if (liveGuilds.has(player.guildId)) continue;
+			// Destroyed or replaced while earlier players were awaited: a PATCH would recreate it on the node.
+			if (this.client.manager.players.get(player.guildId) !== player) continue;
 			const current = player.queue.current;
-			if (!current?.encoded) continue;
-
 			const guildId = player.guildId;
+			if (!current?.encoded) {
+				// Idle players lost their voice connection too; without this the next play() is silent.
+				try {
+					await restoreIdleVoice(node, player);
+				} catch (error) {
+					this.client.logger.error(`[LAVALINK RESUME] Failed to restore voice for idle guild ${guildId}:`, error);
+				}
+				continue;
+			}
+
 			try {
 				const duration = current.info?.duration ?? 0;
 				const position = current.info?.isStream || duration <= 0

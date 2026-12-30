@@ -28,8 +28,10 @@ class FakeRedis extends EventEmitter {
         queueMicrotask(() => this.emit("ready"));
     }
     async scan(_cursor: string, _m: string, match: string): Promise<[string, string[]]> {
-        const prefix = match.slice(0, -1); // strip trailing "*"
-        const keys = [...this.store.keys()].filter((k) => k.startsWith(prefix));
+        // Redis glob subset: backslash escapes, [...] character classes, "*".
+        const pattern = match.replace(/\\(.)|\[([^\]]*)\]|\*|[.+?^${}()|\]]/g, (m, esc, cls) =>
+            esc !== undefined ? `\\${esc}` : cls !== undefined ? `[${cls}]` : m === "*" ? ".*" : `\\${m}`);
+        const keys = [...this.store.keys()].filter((k) => new RegExp(`^${pattern}$`).test(k));
         return ["0", keys];
     }
     async mget(keys: string[]): Promise<(string | null)[]> {
@@ -245,4 +247,13 @@ test("file store initializes into a missing parent directory", async () => {
     } finally {
         rmSync(root, { recursive: true, force: true });
     }
+});
+
+test("entries of a bot with brackets in its name load back from Redis", async () => {
+    nextFake = new FakeRedis({ "playerdata:[1b] Bot:g1": "mine", "playerdata:[2b] Bot:g1": "other" });
+    const store = new TestStore(tempFile(), { ...opts(), keyPrefix: "playerdata:[1b] Bot:" });
+    await store.ensureLoaded();
+
+    assert.equal(store.get("g1"), "mine");
+    assert.equal(store.data.size, 1);
 });
