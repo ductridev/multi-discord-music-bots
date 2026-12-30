@@ -83,23 +83,11 @@ export default class Watch extends Command {
 		const { added, url, title } = answer;
 		const message = !player ? 'ready' : !added ? 'pick' : added === 'queued' ? 'queued' : 'player_ready';
 
-		// Paused only once the video can open, and only for the listeners who asked.
-		const music = client.manager.getPlayer(ctx.guild.id);
-		let paused = false;
-		if (music?.playing && !music.paused && music.voiceChannelId === voiceChannelId) {
-			try {
-				await music.pause();
-				paused = true;
-			} catch (error) {
-				client.logger.error('[Watch] Could not pause the music:', error);
-			}
-		}
-
 		return await ctx.sendMessage({
 			embeds: [
 				embed
 					.setColor(client.color.main)
-					.setDescription(`${ctx.locale(`cmd.watch.messages.${message}`)}${url ? `\n\`\`\`\n${title ? `${title.replaceAll('`', "'")}\n` : ''}${url}\n\`\`\`` : '\n'}${paused ? ctx.locale('cmd.watch.messages.paused') : ''}`),
+					.setDescription(`${ctx.locale(`cmd.watch.messages.${message}`)}${url ? `\n\`\`\`\n${title ? `${title.replaceAll('`', "'")}\n` : ''}${url}\n\`\`\`` : ''}`),
 			],
 			components: [
 				new ActionRowBuilder<ButtonBuilder>().addComponents(

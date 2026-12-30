@@ -381,7 +381,6 @@
 			},
 			"messages": {
 				"ready": "Klik tombol untuk membuka Watch Together, lalu tempel link ini di sana.",
-				"paused": "Musik dijeda; gunakan `/resume` setelah selesai 📺",
 				"button": "Buka Watch Together",
 				"player_ready": "Klik tombol untuk membuka pemutar. Video mulai sendiri setelah dimuat.",
 				"player_button": "Buka pemutar",

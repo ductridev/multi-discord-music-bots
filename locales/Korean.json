@@ -388,7 +388,6 @@
 			},
 			"messages": {
 				"ready": "버튼을 눌러 Watch Together를 열고 이 링크를 붙여넣으세요.",
-				"paused": "음악은 일시정지되었어요. 다 보면 `/resume`을 사용하세요 📺",
 				"button": "Watch Together 열기",
 				"player_ready": "버튼을 눌러 플레이어를 여세요. 불러오기가 끝나면 영상이 자동으로 시작돼요.",
 				"player_button": "플레이어 열기",

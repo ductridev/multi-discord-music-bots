@@ -416,7 +416,6 @@
 			},
 			"messages": {
 				"ready": "Bấm nút để mở Watch Together rồi dán link này vào.",
-				"paused": "Nhạc đang tạm dừng, xem xong thì dùng `/resume` nhé 📺",
 				"button": "Mở Watch Together",
 				"player_ready": "Bấm nút để mở trình phát. Video sẽ tự chạy khi tải xong.",
 				"player_button": "Mở trình phát",

@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 /** Runs /watch in a voice channel where music plays, and lists what it did in order. */
-async function watch(text: string, { player = true, inVoice = true, invite = true, pause = true } = {}) {
+async function watch(text: string, { player = true, inVoice = true, invite = true } = {}) {
 	Object.assign(env, player ? { WATCH_URL: 'http://player', WATCH_SECRET: 's' } : { WATCH_URL: undefined, WATCH_SECRET: undefined });
 	const did: string[] = [];
 	const step = (name: string, works: boolean) => {
@@ -34,7 +34,7 @@ async function watch(text: string, { player = true, inVoice = true, invite = tru
 		color: {},
 		childEnv: { clientId: 'app' },
 		logger: { error: () => undefined },
-		manager: { getPlayer: () => ({ playing: true, paused: false, voiceChannelId: 'v', pause: async () => step('pause', pause) }) },
+		manager: { getPlayer: () => ({ playing: true, paused: false, voiceChannelId: 'v', pause: async () => step('pause', true) }) },
 	};
 	const ctx: any = {
 		locale: (key: string) => key,
@@ -47,18 +47,11 @@ async function watch(text: string, { player = true, inVoice = true, invite = tru
 	return { did, text: embed.text as string, command };
 }
 
-test('the video is added only when people can open the player', async () => {
-	assert.deepEqual((await watch('cats')).did, ['invite', 'video', 'pause', 'button']);
+test('the video is added only when people can open the player, and the music plays on', async () => {
+	assert.deepEqual((await watch('cats')).did, ['invite', 'video', 'button']);
 	const refused = await watch('cats', { invite: false });
 	assert.deepEqual(refused.did, ['invite', 'refusal']);
 	assert.equal(refused.text, 'cmd.watch.errors.invite_failed');
-});
-
-test('the button is sent even when the music does not pause', async () => {
-	assert.match((await watch('cats')).text, /messages\.paused/);
-	const { did, text } = await watch('cats', { pause: false });
-	assert.deepEqual(did, ['invite', 'video', 'pause', 'button']);
-	assert.doesNotMatch(text, /messages\.paused/);
 });
 
 test('it needs a voice channel, but no free music bot', async () => {

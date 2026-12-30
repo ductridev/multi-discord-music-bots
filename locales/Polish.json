@@ -381,7 +381,6 @@
 			},
 			"messages": {
 				"ready": "Kliknij przycisk, aby otworzyć Watch Together, a potem wklej tam ten link.",
-				"paused": "Muzyka jest wstrzymana; po filmie użyj `/resume` 📺",
 				"button": "Otwórz Watch Together",
 				"player_ready": "Kliknij przycisk, aby otworzyć odtwarzacz. Film ruszy sam po wczytaniu.",
 				"player_button": "Otwórz odtwarzacz",
