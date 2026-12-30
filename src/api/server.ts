@@ -148,7 +148,7 @@ export async function startApiServer(bots: Lavamusic[]) {
 			prefix: '/internal/watch',
 			bots,
 			secret: env.WATCH_SECRET,
-			savePlay: (id, row) => prisma.watchPlay.upsert({ where: { id }, create: { id, ...row }, update: row, select: { id: true } }),
+			savePlay: play => prisma.watchPlay.upsert({ ...play, select: { id: true } }),
 		});
 	}
 

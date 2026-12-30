@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Fastify from 'fastify';
+import { sanitizeRequestBody } from '../middleware/auth';
 import { watchRoutes } from './watch';
 
 const secret = 's'.repeat(32);
@@ -33,7 +34,14 @@ async function withRoutes(run: (get: (path: string, key?: string, body?: object)
 		},
 	};
 	const fastify = Fastify();
-	await fastify.register(watchRoutes, { prefix: '/internal/watch', bots: [{ isReady: () => false, childEnv: { clientId: 'other' }, channels: { cache: new Map() } } as any, bot as any], secret, savePlay: async (id, row) => state.rows.set(id, row) });
+	// As in server.ts.
+	fastify.addHook('preHandler', sanitizeRequestBody);
+	await fastify.register(watchRoutes, { prefix: '/internal/watch', bots: [{ isReady: () => false, childEnv: { clientId: 'other' }, channels: { cache: new Map() } } as any, bot as any], secret, savePlay: async ({ where, create, update }) => {
+		const saved = state.rows.get(where.id!);
+		// Like Prisma, which leaves a field alone when its new value is undefined.
+		const { id, ...row } = saved ? { ...saved, ...Object.fromEntries(Object.entries(update).filter(([, value]) => value !== undefined)) } : create;
+		state.rows.set(where.id!, row);
+	} });
 	try {
 		await run(async (path, key = secret, body) => {
 			const response = await fastify.inject({ method: body ? 'POST' : 'GET', payload: body, url: `/internal/watch${path}`, headers: { authorization: `Bearer ${key}` } });
@@ -91,5 +99,14 @@ test('what people watched is saved once per id, and junk is refused as a whole',
 			times: 2, seconds: 110, crowd: 2, guildId: 'g', source: 'tiktok', viewers: [{ u: 'alex', s: 110 }],
 		});
 		assert.equal(rows.get('b'.repeat(24)).guildId, null, 'the bot has left that server');
+
+		await get('/plays', secret, { plays: [{ ...play, channelId: '1', times: 3 }] });
+		assert.deepEqual([rows.get(play.id).times, rows.get(play.id).guildId], [3, 'g'], 'a server that is already known stays');
+
+		const titles = { 'A <B> C': 'A <B> C', [`${'T'.repeat(199)}\u{1F3AC}`]: `${'T'.repeat(199)}\uFFFD` };
+		for (const [title, saved] of Object.entries(titles)) {
+			await get('/plays', secret, { plays: [{ ...play, title }] });
+			assert.equal(rows.get(play.id).title, saved);
+		}
 	});
 });

@@ -285,7 +285,8 @@
 		"watch": {
 			"description": "음성 채널에서 영상을 함께 보세요 📺",
 			"options": {
-				"link": "영상 링크 또는 검색어"
+				"link": "영상 링크 또는 검색어",
+				"youtube_link": "YouTube 영상 링크"
 			},
 			"messages": {
 				"ready": "버튼을 눌러 Watch Together를 열고 이 링크를 붙여넣으세요.",
@@ -298,7 +299,7 @@
 			},
 			"errors": {
 				"invalid_link": "YouTube 영상 링크가 아니에요! https://youtu.be/... 같은 링크를 보내주세요 📺",
-				"invite_failed": "여기서 Watch Together를 열 수 없어요. 음성 채널에서 제가 초대를 만들 수 있는지 확인한 뒤 다시 시도해 주세요.",
+				"invite_failed": "여기서 동영상 플레이어를 열 수 없어요. 음성 채널에서 제가 초대를 만들 수 있는지 확인한 뒤 다시 시도해 주세요.",
 				"unsupported_link": "이 링크는 재생할 수 없어요. 지원 사이트: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
 				"unavailable": "지금은 동영상 플레이어를 사용할 수 없어요. 몇 분 뒤에 다시 시도해 주세요.",
 				"busy": "지금 열려 있는 영상이 너무 많아요. 몇 분 후 다시 시도해 주세요.",

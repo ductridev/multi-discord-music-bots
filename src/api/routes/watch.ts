@@ -10,11 +10,13 @@ interface Options {
 	bots: Lavamusic[];
 	secret: string;
 	/** Saves a new row, or replaces the one with that id. */
-	savePlay(id: string, row: Omit<Prisma.WatchPlayCreateInput, 'id'>): Promise<unknown>;
+	savePlay(play: Pick<Prisma.WatchPlayUpsertArgs, 'where' | 'create' | 'update'>): Promise<unknown>;
 }
 
 const count = z.number().int().min(0).max(2_147_483_647);
 const userId = z.string().max(30);
+/** The cut can go through an emoji, and MongoDB takes no half ones. */
+const cut = (max: number) => z.string().transform(text => text.slice(0, max).toWellFormed());
 const playsSchema = z.object({
 	plays: z
 		.array(
@@ -22,8 +24,8 @@ const playsSchema = z.object({
 				id: z.string().regex(/^[\da-f]{24}$/),
 				channelId: z.string().max(30),
 				// Cut, not refused: viewers choose the link, and one long one would take the other rows with it.
-				url: z.string().transform(url => url.slice(0, 2000)),
-				title: z.string().transform(title => title.slice(0, 200)),
+				url: cut(2000),
+				title: cut(200),
 				duration: count,
 				addedBy: userId.nullable(),
 				startedAt: z.number().int().min(0).max(8.64e15),
@@ -86,13 +88,15 @@ export async function watchRoutes(fastify: FastifyInstance, { bots, secret, save
 		const input = playsSchema.safeParse(body);
 		if (!input.success) return reply.status(400).send({ error: 'Not the statistics of videos' });
 		for (const { id, viewers, startedAt, ...play } of input.data.plays) {
-			await savePlay(id, {
+			const guildId = guildOf(play.channelId)?.id;
+			const row = {
 				...play,
-				guildId: guildOf(play.channelId)?.id ?? null,
 				source: siteOf(play.url)?.id ?? 'unknown',
 				startedAt: new Date(startedAt),
 				viewers: viewers.map(({ id: u, seconds: s }) => ({ u, s })),
-			});
+			};
+			// Undefined keeps the server that is already saved, in case the bot has left it since.
+			await savePlay({ where: { id }, create: { id, ...row, guildId: guildId ?? null }, update: { ...row, guildId } });
 		}
 		return { saved: input.data.plays.length };
 	});

@@ -278,7 +278,8 @@
 		"watch": {
 			"description": "Tonton video bersama di voice channel 📺",
 			"options": {
-				"link": "Link video atau kata pencarian"
+				"link": "Link video atau kata pencarian",
+				"youtube_link": "Link video YouTube"
 			},
 			"messages": {
 				"ready": "Klik tombol untuk membuka Watch Together, lalu tempel link ini di sana.",
@@ -291,7 +292,7 @@
 			},
 			"errors": {
 				"invalid_link": "Itu bukan link video YouTube! Kirim link seperti https://youtu.be/... 📺",
-				"invite_failed": "Watch Together tidak bisa dibuka di sini. Pastikan aku boleh membuat undangan di voice channel-mu, lalu coba lagi.",
+				"invite_failed": "Pemutar video tidak bisa dibuka di sini. Pastikan aku boleh membuat undangan di voice channel-mu, lalu coba lagi.",
 				"unsupported_link": "Aku tidak bisa memutar link itu. Situs yang didukung: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
 				"unavailable": "Pemutar video sedang tidak tersedia. Coba lagi beberapa menit lagi.",
 				"busy": "Terlalu banyak video yang terbuka. Coba lagi beberapa menit lagi.",

@@ -285,7 +285,8 @@
 		"watch": {
 			"description": "在语音频道一起观看视频 📺",
 			"options": {
-				"link": "视频链接或搜索关键词"
+				"link": "视频链接或搜索关键词",
+				"youtube_link": "YouTube 视频链接"
 			},
 			"messages": {
 				"ready": "点击按钮打开 Watch Together，然后粘贴此链接。",
@@ -298,7 +299,7 @@
 			},
 			"errors": {
 				"invalid_link": "这不是 YouTube 视频链接！请发送类似 https://youtu.be/... 的链接 📺",
-				"invite_failed": "无法在此打开 Watch Together。请确认我有权在你的语音频道创建邀请，然后重试。",
+				"invite_failed": "无法在此打开视频播放器。请确认我有权在你的语音频道创建邀请，然后重试。",
 				"unsupported_link": "无法播放此链接。支持的网站：YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
 				"unavailable": "视频播放器暂时不可用，请几分钟后再试。",
 				"busy": "当前打开的视频过多，请几分钟后再试。",

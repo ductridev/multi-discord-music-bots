@@ -323,7 +323,8 @@
 		"watch": {
 			"description": "Watch a video together in your voice channel 📺",
 			"options": {
-				"link": "Video link or what to search for"
+				"link": "Video link or what to search for",
+				"youtube_link": "YouTube video link"
 			},
 			"messages": {
 				"ready": "Click the button to open Watch Together, then paste this link there.",
@@ -336,7 +337,7 @@
 			},
 			"errors": {
 				"invalid_link": "That's not a YouTube video link! Send one like https://youtu.be/... 📺",
-				"invite_failed": "I couldn't open Watch Together here. Check that I can create invites in your voice channel, then try again.",
+				"invite_failed": "I couldn't open the video player here. Check that I can create invites in your voice channel, then try again.",
 				"unsupported_link": "I can't play that link. Supported sites: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
 				"unavailable": "The video player isn't available right now. Try again in a few minutes.",
 				"busy": "Too many videos are open right now. Try again in a few minutes.",

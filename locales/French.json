@@ -263,7 +263,8 @@
 		"watch": {
 			"description": "Regardez une vidéo ensemble dans votre salon vocal 📺",
 			"options": {
-				"link": "Lien de la vidéo ou recherche"
+				"link": "Lien de la vidéo ou recherche",
+				"youtube_link": "Lien de la vidéo YouTube"
 			},
 			"messages": {
 				"ready": "Cliquez sur le bouton pour ouvrir Watch Together, puis collez-y ce lien.",
@@ -276,7 +277,7 @@
 			},
 			"errors": {
 				"invalid_link": "Ce n'est pas un lien de vidéo YouTube ! Envoyez un lien comme https://youtu.be/... 📺",
-				"invite_failed": "Impossible d'ouvrir Watch Together ici. Vérifiez que je peux créer des invitations dans votre salon vocal, puis réessayez.",
+				"invite_failed": "Impossible d'ouvrir le lecteur vidéo ici. Vérifiez que je peux créer des invitations dans votre salon vocal, puis réessayez.",
 				"unsupported_link": "Je ne peux pas lire ce lien. Sites pris en charge : YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
 				"unavailable": "Le lecteur vidéo n'est pas disponible pour le moment. Réessaie dans quelques minutes.",
 				"busy": "Trop de vidéos sont ouvertes. Réessayez dans quelques minutes.",

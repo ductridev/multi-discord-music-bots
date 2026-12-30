@@ -278,7 +278,8 @@
 		"watch": {
 			"description": "Oglądajcie razem film na kanale głosowym 📺",
 			"options": {
-				"link": "Link do filmu lub szukana fraza"
+				"link": "Link do filmu lub szukana fraza",
+				"youtube_link": "Link do filmu na YouTube"
 			},
 			"messages": {
 				"ready": "Kliknij przycisk, aby otworzyć Watch Together, a potem wklej tam ten link.",
@@ -291,7 +292,7 @@
 			},
 			"errors": {
 				"invalid_link": "To nie jest link do filmu na YouTube! Wyślij link w stylu https://youtu.be/... 📺",
-				"invite_failed": "Nie udało się tu otworzyć Watch Together. Sprawdź, czy mogę tworzyć zaproszenia na twoim kanale głosowym, i spróbuj ponownie.",
+				"invite_failed": "Nie udało się tu otworzyć odtwarzacza wideo. Sprawdź, czy mogę tworzyć zaproszenia na twoim kanale głosowym, i spróbuj ponownie.",
 				"unsupported_link": "Nie mogę odtworzyć tego linku. Obsługiwane strony: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
 				"unavailable": "Odtwarzacz wideo jest teraz niedostępny. Spróbuj ponownie za kilka minut.",
 				"busy": "Otwartych jest teraz zbyt wiele filmów. Spróbuj ponownie za kilka minut.",

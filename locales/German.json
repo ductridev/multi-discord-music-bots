@@ -263,7 +263,8 @@
 		"watch": {
 			"description": "Schaut zusammen ein Video im Sprachkanal 📺",
 			"options": {
-				"link": "Link zum Video oder Suchbegriff"
+				"link": "Link zum Video oder Suchbegriff",
+				"youtube_link": "Link zum YouTube-Video"
 			},
 			"messages": {
 				"ready": "Klicke auf den Button, um Watch Together zu öffnen, und füge dort diesen Link ein.",
@@ -276,7 +277,7 @@
 			},
 			"errors": {
 				"invalid_link": "Das ist kein YouTube-Videolink! Sende einen wie https://youtu.be/... 📺",
-				"invite_failed": "Watch Together lässt sich hier nicht öffnen. Prüfe, ob ich in deinem Sprachkanal Einladungen erstellen darf, und versuche es erneut.",
+				"invite_failed": "Der Videoplayer lässt sich hier nicht öffnen. Prüfe, ob ich in deinem Sprachkanal Einladungen erstellen darf, und versuche es erneut.",
 				"unsupported_link": "Diesen Link kann ich nicht abspielen. Unterstützte Seiten: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
 				"unavailable": "Der Videoplayer ist gerade nicht verfügbar. Versuch es in ein paar Minuten noch einmal.",
 				"busy": "Gerade sind zu viele Videos geöffnet. Versuche es in ein paar Minuten erneut.",

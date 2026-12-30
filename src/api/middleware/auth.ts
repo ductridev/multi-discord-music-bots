@@ -194,6 +194,8 @@ export function sanitizeInput(input: any): any {
  * Sanitize request body middleware
  */
 export async function sanitizeRequestBody(request: FastifyRequest) {
+	// Only the video player gets this far, with its own secret. A title like "A <B> C" would lose a word.
+	if (request.routeOptions.url?.startsWith('/internal/watch/')) return;
 	if (request.body) {
 		request.body = sanitizeInput(request.body);
 	}

@@ -278,7 +278,8 @@
 		"watch": {
 			"description": "ボイスチャンネルで動画を一緒に見よう 📺",
 			"options": {
-				"link": "動画のリンクまたは検索ワード"
+				"link": "動画のリンクまたは検索ワード",
+				"youtube_link": "YouTube動画のリンク"
 			},
 			"messages": {
 				"ready": "ボタンを押してWatch Togetherを開き、このリンクを貼り付けてください。",
@@ -291,7 +292,7 @@
 			},
 			"errors": {
 				"invalid_link": "YouTube動画のリンクではありません！https://youtu.be/... のようなリンクを送ってください 📺",
-				"invite_failed": "ここではWatch Togetherを開けませんでした。ボイスチャンネルで招待を作成する権限が私にあるか確認して、もう一度お試しください。",
+				"invite_failed": "ここでは動画プレーヤーを開けませんでした。ボイスチャンネルで招待を作成する権限が私にあるか確認して、もう一度お試しください。",
 				"unsupported_link": "このリンクは再生できません。対応サイト: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
 				"unavailable": "動画プレーヤーは現在利用できません。数分後にもう一度お試しください。",
 				"busy": "現在開かれている動画が多すぎます。数分後にもう一度お試しください。",

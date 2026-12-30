@@ -263,7 +263,8 @@
 		"watch": {
 			"description": "Mirad juntos un vídeo en el canal de voz 📺",
 			"options": {
-				"link": "Enlace del vídeo o búsqueda"
+				"link": "Enlace del vídeo o búsqueda",
+				"youtube_link": "Enlace del vídeo de YouTube"
 			},
 			"messages": {
 				"ready": "Pulsa el botón para abrir Watch Together y pega allí este enlace.",
@@ -276,7 +277,7 @@
 			},
 			"errors": {
 				"invalid_link": "¡Eso no es un enlace de vídeo de YouTube! Envía uno como https://youtu.be/... 📺",
-				"invite_failed": "No pude abrir Watch Together aquí. Comprueba que puedo crear invitaciones en tu canal de voz e inténtalo de nuevo.",
+				"invite_failed": "No pude abrir el reproductor de vídeo aquí. Comprueba que puedo crear invitaciones en tu canal de voz e inténtalo de nuevo.",
 				"unsupported_link": "No puedo reproducir ese enlace. Sitios compatibles: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
 				"unavailable": "El reproductor de vídeo no está disponible ahora. Inténtalo de nuevo en unos minutos.",
 				"busy": "Hay demasiados vídeos abiertos. Inténtalo de nuevo en unos minutos.",
