@@ -10,6 +10,9 @@ import { authRoutes } from './routes/auth';
 import { botRoutes } from './routes/bots';
 import { playerRoutes } from './routes/players';
 import { statsRoutes } from './routes/stats';
+import { watchRoutes } from './routes/watch';
+import { env } from '../env';
+import { prisma } from '../database/prisma';
 import { StatsController } from './controllers/StatsController';
 import { sanitizeRequestBody } from './middleware/auth';
 import Logger from '../structures/Logger';
@@ -140,6 +143,14 @@ export async function startApiServer(bots: Lavamusic[]) {
 	await fastify.register(botRoutes, { prefix: '/api/bots' });
 	await fastify.register(playerRoutes, { prefix: '/api/players' });
 	await fastify.register(statsRoutes, { prefix: '/api/stats' });
+	if (env.WATCH_SECRET) {
+		await fastify.register(watchRoutes, {
+			prefix: '/internal/watch',
+			bots,
+			secret: env.WATCH_SECRET,
+			savePlay: play => prisma.watchPlay.upsert({ ...play, select: { id: true } }),
+		});
+	}
 
 	// Start listening first to get the server
 	try {

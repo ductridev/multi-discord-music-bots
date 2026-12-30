@@ -348,7 +348,7 @@ export default class Lavamusic extends Client {
       // Fetch existing commands to preserve Entry Point commands
       const existingCommands = await this.rest.get(route) as any[];
       const entryPointCommands = existingCommands.filter((cmd: any) =>
-        cmd.integration_types?.includes(1) || cmd.contexts?.includes(1)
+        cmd.type === ApplicationCommandType.PrimaryEntryPoint || cmd.integration_types?.includes(1) || cmd.contexts?.includes(1)
       );
 
       // Merge our commands with existing Entry Point commands

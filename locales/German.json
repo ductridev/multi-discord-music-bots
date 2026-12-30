@@ -260,6 +260,30 @@
 			"now_playing": "Jetzt wird abgespielt",
 			"track_info": "[{title}]({uri}) - Angefordert von: <@{requester}>\n\n`{bar}`"
 		},
+		"watch": {
+			"description": "Schaut zusammen ein Video im Sprachkanal 📺",
+			"options": {
+				"link": "Link zum Video oder Suchbegriff",
+				"youtube_link": "Link zum YouTube-Video"
+			},
+			"messages": {
+				"ready": "Klicke auf den Button, um Watch Together zu öffnen, und füge dort diesen Link ein.",
+				"paused": "Die Musik ist pausiert; nutze danach `/resume` 📺",
+				"button": "Watch Together öffnen",
+				"player_ready": "Klicke auf den Button, um den Player zu öffnen. Das Video startet von selbst, sobald es geladen ist.",
+				"player_button": "Player öffnen",
+				"queued": "Zur Playlist hinzugefügt. Das Video startet von selbst, wenn es an der Reihe ist.",
+				"pick": "Klicke auf den Button, um den Player zu öffnen. Dort kannst du suchen oder einen Link einfügen."
+			},
+			"errors": {
+				"invalid_link": "Das ist kein YouTube-Videolink! Sende einen wie https://youtu.be/... 📺",
+				"invite_failed": "Der Videoplayer lässt sich hier nicht öffnen. Prüfe, ob ich in deinem Sprachkanal Einladungen erstellen darf, und versuche es erneut.",
+				"unsupported_link": "Diesen Link kann ich nicht abspielen. Unterstützte Seiten: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
+				"unavailable": "Der Videoplayer ist gerade nicht verfügbar. Versuch es in ein paar Minuten noch einmal.",
+				"busy": "Gerade sind zu viele Videos geöffnet. Versuche es in ein paar Minuten erneut.",
+				"full": "Die Playlist ist voll (50 Videos). Entferne zuerst welche."
+			}
+		},
 		"pause": {
 			"description": "Pausiert den aktuellen Song",
 			"successfully_paused": "Song erfolgreich pausiert.",

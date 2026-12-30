@@ -275,6 +275,30 @@
 			"now_playing": "再生中",
 			"track_info": "[{title}]({uri}) - リクエスト者: <@{requester}>\n\n`{bar}`"
 		},
+		"watch": {
+			"description": "ボイスチャンネルで動画を一緒に見よう 📺",
+			"options": {
+				"link": "動画のリンクまたは検索ワード",
+				"youtube_link": "YouTube動画のリンク"
+			},
+			"messages": {
+				"ready": "ボタンを押してWatch Togetherを開き、このリンクを貼り付けてください。",
+				"paused": "音楽は一時停止中です。見終わったら `/resume` を使ってください 📺",
+				"button": "Watch Togetherを開く",
+				"player_ready": "ボタンを押してプレーヤーを開いてください。読み込みが終わると自動で再生されます。",
+				"player_button": "プレーヤーを開く",
+				"queued": "プレイリストに追加しました。順番が来ると自動で再生されます。",
+				"pick": "ボタンを押してプレーヤーを開き、そこで検索するかリンクを貼り付けてください。"
+			},
+			"errors": {
+				"invalid_link": "YouTube動画のリンクではありません！https://youtu.be/... のようなリンクを送ってください 📺",
+				"invite_failed": "ここでは動画プレーヤーを開けませんでした。ボイスチャンネルで招待を作成する権限が私にあるか確認して、もう一度お試しください。",
+				"unsupported_link": "このリンクは再生できません。対応サイト: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
+				"unavailable": "動画プレーヤーは現在利用できません。数分後にもう一度お試しください。",
+				"busy": "現在開かれている動画が多すぎます。数分後にもう一度お試しください。",
+				"full": "プレイリストがいっぱいです(50本)。先にいくつか削除してください。"
+			}
+		},
 		"pause": {
 			"description": "現在の曲を一時停止します",
 			"successfully_paused": "曲が正常に一時停止されました。",

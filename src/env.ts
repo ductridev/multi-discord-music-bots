@@ -66,6 +66,12 @@ const envSchema = z.object({
 	DISCORD_CLIENT_ID: z.string().optional(),
 	DISCORD_CLIENT_SECRET: z.string().optional(),
 	SESSION_COOKIE_NAME: z.string().default('dashboard_session'),
+	// Video player for /watch, which runs as its own service. Without both /watch opens Watch Together.
+	// Every bot needs Activities turned on in the Developer Portal.
+	// Where the service takes requests from the bot, for example http://watch-service:3011
+	WATCH_URL: z.string().url().optional(),
+	// The same as in the service.
+	WATCH_SECRET: z.string().min(32).optional(),
 	// Premium features
 	MINIMUM_DONATION_AMOUNT: z.preprocess(
 		val => (typeof val === 'string' ? parseFloat(val) : val),

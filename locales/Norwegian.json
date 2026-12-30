@@ -275,6 +275,30 @@
 			"now_playing": "Spilles nå",
 			"track_info": "[{title}]({uri}) - Forespurt av: <@{requester}>\n\n`{bar}`"
 		},
+		"watch": {
+			"description": "Se en video sammen i talekanalen 📺",
+			"options": {
+				"link": "Lenke til video eller søkeord",
+				"youtube_link": "Lenke til YouTube-video"
+			},
+			"messages": {
+				"ready": "Klikk på knappen for å åpne Watch Together, og lim inn denne lenken der.",
+				"paused": "Musikken er satt på pause; bruk `/resume` når dere er ferdige 📺",
+				"button": "Åpne Watch Together",
+				"player_ready": "Klikk på knappen for å åpne spilleren. Videoen starter av seg selv når den er lastet.",
+				"player_button": "Åpne spilleren",
+				"queued": "Lagt til i spillelisten. Den starter av seg selv når det er dens tur.",
+				"pick": "Klikk på knappen for å åpne spilleren, og søk eller lim inn en lenke der."
+			},
+			"errors": {
+				"invalid_link": "Det er ikke en lenke til en YouTube-video! Send en som https://youtu.be/... 📺",
+				"invite_failed": "Jeg kunne ikke åpne videospilleren her. Sjekk at jeg kan lage invitasjoner i talekanalen din, og prøv igjen.",
+				"unsupported_link": "Jeg kan ikke spille av den lenken. Støttede sider: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
+				"unavailable": "Videospilleren er ikke tilgjengelig akkurat nå. Prøv igjen om noen minutter.",
+				"busy": "For mange videoer er åpne nå. Prøv igjen om noen minutter.",
+				"full": "Spillelisten er full (50 videoer). Fjern noen først."
+			}
+		},
 		"pause": {
 			"description": "Pauser gjeldende sang",
 			"successfully_paused": "Sangen er pauset.",
