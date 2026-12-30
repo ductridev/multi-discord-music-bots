@@ -94,6 +94,7 @@
 				"playlists": "Playlists guardadas"
 			},
 			"updated": "Actualizado {time}",
+			"open": "Abrir en la web",
 			"minutes": "{n} min",
 			"place": "#{rank} de {total} (top {percent})",
 			"fan": "#{rank} de {total} personas que la pidieron",

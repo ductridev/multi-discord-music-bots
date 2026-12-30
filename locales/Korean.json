@@ -94,6 +94,7 @@
 				"playlists": "저장한 플레이리스트"
 			},
 			"updated": "업데이트: {time}",
+			"open": "웹에서 열기",
 			"minutes": "{n}분",
 			"place": "{total}명 중 {rank}위 (상위 {percent})",
 			"fan": "신청한 {total}명 중 {rank}위",

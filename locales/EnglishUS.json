@@ -105,6 +105,7 @@
 				"playlists": "Saved playlists"
 			},
 			"updated": "Updated {time}",
+			"open": "Open on the web",
 			"minutes": "{n} min",
 			"place": "#{rank} of {total} (top {percent})",
 			"fan": "#{rank} of {total} people who requested it",

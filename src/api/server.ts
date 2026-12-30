@@ -13,6 +13,7 @@ import { authRoutes } from './routes/auth';
 import { botRoutes } from './routes/bots';
 import { playerRoutes } from './routes/players';
 import { statsRoutes } from './routes/stats';
+import { wrappedRoutes } from './routes/wrapped';
 import {
 	authenticateJWT,
 	findOwnerSession,
@@ -130,6 +131,7 @@ export async function startApiServer(bots: Lavamusic[]): Promise<void> {
 
 		// Register routes
 		await fastify.register(authRoutes, { prefix: '/api/auth' });
+		await fastify.register(wrappedRoutes, { prefix: '/api/wrapped' });
 		await fastify.register(
 			async api => {
 				// Checked before the body is read, for every route below

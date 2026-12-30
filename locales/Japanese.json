@@ -94,6 +94,7 @@
 				"playlists": "保存したプレイリスト"
 			},
 			"updated": "更新: {time}",
+			"open": "ウェブで開く",
 			"minutes": "{n} 分",
 			"place": "{total} 人中 {rank} 位（上位 {percent}）",
 			"fan": "リクエストした {total} 人中 {rank} 位",
