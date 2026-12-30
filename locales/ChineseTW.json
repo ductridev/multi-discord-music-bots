@@ -388,7 +388,6 @@
 			},
 			"messages": {
 				"ready": "點擊按鈕開啟 Watch Together，然後貼上此連結。",
-				"paused": "音樂已暫停，看完後使用 `/resume` 📺",
 				"button": "開啟 Watch Together",
 				"player_ready": "點擊按鈕開啟播放器。影片載入完成後會自動播放。",
 				"player_button": "開啟播放器",

@@ -381,7 +381,6 @@
 			},
 			"messages": {
 				"ready": "Klikk på knappen for å åpne Watch Together, og lim inn denne lenken der.",
-				"paused": "Musikken er satt på pause; bruk `/resume` når dere er ferdige 📺",
 				"button": "Åpne Watch Together",
 				"player_ready": "Klikk på knappen for å åpne spilleren. Videoen starter av seg selv når den er lastet.",
 				"player_button": "Åpne spilleren",

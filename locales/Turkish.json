@@ -388,7 +388,6 @@
 			},
 			"messages": {
 				"ready": "Watch Together'ı açmak için düğmeye tıkla, sonra bu bağlantıyı oraya yapıştır.",
-				"paused": "Müzik duraklatıldı; bitince `/resume` kullan 📺",
 				"button": "Watch Together'ı aç",
 				"player_ready": "Oynatıcıyı açmak için düğmeye tıkla. Video yüklenince kendiliğinden başlar.",
 				"player_button": "Oynatıcıyı aç",
