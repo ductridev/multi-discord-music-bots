@@ -143,11 +143,10 @@ export async function startApiServer(bots: Lavamusic[]) {
 	await fastify.register(botRoutes, { prefix: '/api/bots' });
 	await fastify.register(playerRoutes, { prefix: '/api/players' });
 	await fastify.register(statsRoutes, { prefix: '/api/stats' });
-	if (env.WATCH_CLIENT_ID && env.WATCH_SECRET) {
+	if (env.WATCH_SECRET) {
 		await fastify.register(watchRoutes, {
 			prefix: '/internal/watch',
 			bots,
-			clientId: env.WATCH_CLIENT_ID,
 			secret: env.WATCH_SECRET,
 			savePlay: (id, row) => prisma.watchPlay.upsert({ where: { id }, create: { id, ...row }, update: row, select: { id: true } }),
 		});

@@ -8,8 +8,6 @@ import { siteOf } from '../../utils/sites';
 
 interface Options {
 	bots: Lavamusic[];
-	/** The bot whose Activity the player is. */
-	clientId: string;
 	secret: string;
 	/** Saves a new row, or replaces the one with that id. */
 	savePlay(id: string, row: Omit<Prisma.WatchPlayCreateInput, 'id'>): Promise<unknown>;
@@ -41,25 +39,29 @@ const playsSchema = z.object({
 const hash = (text: string) => createHash('sha256').update(text).digest();
 
 /** What the video player has to ask, because only the bot has a Discord token and Lavalink. */
-export async function watchRoutes(fastify: FastifyInstance, { bots, clientId, secret, savePlay }: Options) {
+export async function watchRoutes(fastify: FastifyInstance, { bots, secret, savePlay }: Options) {
 	const wanted = hash(`Bearer ${secret}`);
-	const owner = () => bots.find(bot => bot.isReady() && bot.application?.id === clientId);
+	const botOf = (app: unknown) => bots.find(bot => bot.childEnv.clientId === app);
 
 	fastify.addHook('onRequest', async (request, reply) => {
 		if (!timingSafeEqual(hash(request.headers.authorization ?? ''), wanted)) return reply.status(401).send({ error: 'Unauthorized' });
-		if (!owner()) return reply.status(503).send({ error: 'The bot is not ready' });
+		if (!bots.some(bot => bot.isReady())) return reply.status(503).send({ error: 'The bots are not ready' });
 	});
 
-	fastify.get('/app', async () => {
-		const { verify_key } = (await owner()!.rest.get('/applications/@me')) as { verify_key: string };
-		return { appId: clientId, publicKey: verify_key };
+	/** What Discord signs with for the Activity of one of our bots. */
+	fastify.get<{ Querystring: { app?: string } }>('/app', async ({ query }) => {
+		const bot = botOf(query.app);
+		if (!bot) return { publicKey: null };
+		const { verify_key } = (await bot.rest.get('/applications/@me')) as { verify_key: string };
+		return { publicKey: verify_key };
 	});
 
 	/** The channel of a running Activity. */
-	fastify.get<{ Querystring: { instance?: string } }>('/channel', async ({ query }) => {
-		if (typeof query.instance !== 'string' || !/^[\w-]{1,200}$/.test(query.instance)) return { channelId: null };
+	fastify.get<{ Querystring: { app?: string; instance?: string } }>('/channel', async ({ query }) => {
+		const bot = botOf(query.app);
+		if (!bot || typeof query.instance !== 'string' || !/^[\w-]{1,200}$/.test(query.instance)) return { channelId: null };
 		try {
-			const instance = await owner()!.rest.get(`/applications/${clientId}/activity-instances/${query.instance}`);
+			const instance = await bot.rest.get(`/applications/${bot.childEnv.clientId}/activity-instances/${query.instance}`);
 			return { channelId: (instance as { location?: { channel_id?: string } }).location?.channel_id ?? null };
 		} catch (error) {
 			const { status, code } = error as { status?: number; code?: number };
@@ -96,7 +98,7 @@ export async function watchRoutes(fastify: FastifyInstance, { bots, clientId, se
 	});
 
 	fastify.get<{ Querystring: { text?: string } }>('/search', async ({ query }) => {
-		const bot = owner()!;
+		const bot = bots.find(bot => bot.isReady())!;
 		const { tracks } = await bot.manager.search(String(query.text), bot.user, 'ytsearch');
 		return {
 			results: (tracks as Track[])

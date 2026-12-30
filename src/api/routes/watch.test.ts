@@ -10,7 +10,7 @@ async function withRoutes(run: (get: (path: string, key?: string, body?: object)
 	const state = { ready: true, asked: [] as string[], rows: new Map<string, any>() };
 	const bot = {
 		isReady: () => state.ready,
-		application: { id: 'app' },
+		childEnv: { clientId: 'app' },
 		user: {},
 		rest: {
 			get: async (path: string) => {
@@ -33,7 +33,7 @@ async function withRoutes(run: (get: (path: string, key?: string, body?: object)
 		},
 	};
 	const fastify = Fastify();
-	await fastify.register(watchRoutes, { prefix: '/internal/watch', bots: [bot as any], clientId: 'app', secret, savePlay: async (id, row) => state.rows.set(id, row) });
+	await fastify.register(watchRoutes, { prefix: '/internal/watch', bots: [{ isReady: () => false, childEnv: { clientId: 'other' }, channels: { cache: new Map() } } as any, bot as any], secret, savePlay: async (id, row) => state.rows.set(id, row) });
 	try {
 		await run(async (path, key = secret, body) => {
 			const response = await fastify.inject({ method: body ? 'POST' : 'GET', payload: body, url: `/internal/watch${path}`, headers: { authorization: `Bearer ${key}` } });
@@ -48,18 +48,21 @@ test('only the player gets answers', () =>
 	withRoutes(async (get, bot) => {
 		for (const key of ['', 'wrong', `${secret}x`]) assert.equal((await get('/app', key)).status, 401);
 		assert.deepEqual(bot.asked, []);
-		assert.deepEqual((await get('/app')).body, { appId: 'app', publicKey: 'abc' });
+		assert.deepEqual((await get('/app?app=app')).body, { publicKey: 'abc' });
+		for (const unknown of ['', '?app=stranger']) assert.deepEqual((await get(`/app${unknown}`)).body, { publicKey: null });
+		assert.deepEqual(bot.asked, ['/applications/@me']);
 		bot.ready = false;
 		assert.equal((await get('/app')).status, 503);
 	}));
 
 test('the player learns the channel, a name and search results', () =>
 	withRoutes(async (get, bot) => {
-		assert.deepEqual((await get('/channel?instance=i-1')).body, { channelId: '42' });
-		for (const id of ['gone', 'i-junk']) assert.deepEqual((await get(`/channel?instance=${id}`)).body, { channelId: null });
-		assert.equal((await get('/channel?instance=broken')).status, 500, 'an error is not the same as a closed Activity');
+		assert.deepEqual((await get('/channel?app=app&instance=i-1')).body, { channelId: '42' });
+		assert.deepEqual(bot.asked, ['/applications/app/activity-instances/i-1']);
+		for (const id of ['gone', 'i-junk']) assert.deepEqual((await get(`/channel?app=app&instance=${id}`)).body, { channelId: null });
+		assert.equal((await get('/channel?app=app&instance=broken')).status, 500, 'an error is not the same as a closed Activity');
 		const asked = bot.asked.length;
-		for (const bad of ['', '?instance=..%2F..%2Fusers', '?instance=a&instance=b']) assert.deepEqual((await get(`/channel${bad}`)).body, { channelId: null });
+		for (const bad of ['', '?app=app', '?instance=i-1', '?app=stranger&instance=i-1', '?app=app&instance=..%2F..%2Fusers', '?app=app&instance=a&instance=b']) assert.deepEqual((await get(`/channel${bad}`)).body, { channelId: null });
 		assert.equal(bot.asked.length, asked);
 
 		assert.deepEqual((await get('/name?channel=42&user=alex')).body, { name: 'Alex' });

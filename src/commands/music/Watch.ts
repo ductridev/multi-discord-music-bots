@@ -1,6 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type GuildMember, InviteTargetType } from 'discord.js';
 import { Command, type Context, type Lavamusic } from '../../structures/index';
-import { env } from '../../env';
 import { toYouTubeUrl, WATCH_TOGETHER_APP_ID } from '../../utils/WatchTogether';
 import { askWatchService, hasWatchService, type WatchAnswer } from '../../services/WatchService';
 
@@ -67,7 +66,7 @@ export default class Watch extends Command {
 		try {
 			const invite = await ctx.guild.invites.create(voiceChannelId, {
 				targetType: InviteTargetType.EmbeddedApplication,
-				targetApplication: player ? env.WATCH_CLIENT_ID! : WATCH_TOGETHER_APP_ID,
+				targetApplication: player ? client.childEnv.clientId : WATCH_TOGETHER_APP_ID,
 				maxAge: 3600,
 			});
 			inviteUrl = invite.url;

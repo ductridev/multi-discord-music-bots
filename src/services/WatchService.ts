@@ -1,7 +1,7 @@
 import { env } from '../env';
 
 /** The video player runs on its own (watch-service). Without these settings /watch opens Discord's Watch Together. */
-export const hasWatchService = () => !!(env.WATCH_CLIENT_ID && env.WATCH_URL && env.WATCH_SECRET);
+export const hasWatchService = () => !!(env.WATCH_URL && env.WATCH_SECRET);
 
 export type WatchAnswer =
 	| { error: 'unsupported' | 'no_results' }
