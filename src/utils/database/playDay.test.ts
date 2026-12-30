@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
-import { gunzipSync } from 'node:zlib';
 import type { Player, Track } from 'lavalink-client';
-import { countMissing, movePlays, toUpdates } from '../../../scripts/move-plays';
 import { prisma } from '../../database/prisma';
 import type Lavamusic from '../../structures/Lavamusic';
 import { dayOf, playedMs } from './playDay';
@@ -13,35 +8,13 @@ import { finishPlay, startPlay } from './trackPlay';
 
 type Row = Record<string, any>;
 
-/** Keeps collections in memory and understands the calls of the recorder and the move script. */
-function fakeDatabase(TrackPlay: Row[] = [], PlayerHistory: Row[] = []) {
+/** Keeps collections in memory and understands the calls of the recorder. */
+function fakeDatabase() {
 	const data: Record<string, Map<string, Row>> = { PlayDay: new Map(), Song: new Map() };
-	const old: Record<string, Row[]> = { TrackPlay, PlayerHistory };
 	const log: string[] = [];
-	const inPlayer = (rows: Row[], { guildId, botId }: Row) => rows.filter(row => row.guildId === guildId && row.botId === botId);
 	const client = {
 		song: { upsert: async ({ where, create }: Row) => data.Song.set(where.id, { ...create }) },
-		trackPlay: {
-			findFirst: async () => {
-				const starts = old.TrackPlay.map(row => Date.parse(row.startedAt.$date));
-				return starts.length ? { startedAt: new Date(Math.max(...starts)) } : null;
-			},
-			aggregateRaw: async ({ pipeline: [first] }: Row) => {
-				if (first.$match) return inPlayer(old.TrackPlay, first.$match);
-				const groups = new Map(old.TrackPlay.map(({ guildId, botId }) => [guildId + botId, { _id: { guildId, botId } }]));
-				return [...groups.values()];
-			},
-		},
-		playDay: { aggregateRaw: async ({ pipeline: [{ $match }] }: Row) => inPlayer([...data.PlayDay.values()], $match) },
-		wrappedRecap: { deleteMany: async () => log.push('forget recaps') },
-		playerHistory: { aggregateRaw: async ({ pipeline }: Row) => (pipeline[0].$match ? [] : old.PlayerHistory) },
 		$runCommandRaw: async (command: Row) => {
-			if (command.dbStats) return { db: 'music', dataSize: 1, indexSize: 1 };
-			if (command.drop) {
-				log.push(`drop ${command.drop}`);
-				old[command.drop].length = 0;
-				return {};
-			}
 			log.push(`update ${command.update}`);
 			for (const { q, u } of command.updates) {
 				const id = q._id.$oid;
@@ -158,101 +131,3 @@ test('played time stays within the song, unless its length is unknown', () => {
 	assert.equal(playedMs(90_000, 0), 90_000);
 	assert.equal(dayOf(Date.parse('2026-12-30T23:59:59.999Z')), Date.parse('2026-12-30T00:00:00Z'));
 });
-
-const oldPlay = (start: string, seconds: number | null, listenerCount: number, extra: object = {}) => ({
-	guildId: 'g',
-	botId: 'b',
-	playedBy: 'ann',
-	trackUrl: 'https://x/a',
-	trackName: 'Tiếng Việt 🎵',
-	source: 'youtube',
-	duration: 180,
-	startedAt: { $date: start },
-	endedAt: seconds === null ? null : { $date: new Date(Date.parse(start) + seconds * 1000).toISOString() },
-	listenerCount,
-	...extra,
-});
-const history = () => [
-	oldPlay('2026-05-01T23:59:59.999Z', 180.5, 2),
-	oldPlay('2026-05-01T10:00:00.001Z', 500, 0), // Paused: ended later than the song is long.
-	oldPlay('2026-05-01T11:00:00Z', null, 0),
-	oldPlay('2026-05-01T11:00:00Z', null, 0), // Saved twice.
-	oldPlay('2026-05-02T00:00:00Z', 5, 1, { playedBy: 'ben' }),
-	oldPlay('2026-05-02T00:00:00Z', 5, 1, { guildId: 'g2', trackUrl: 'https://x/b' }),
-];
-
-test('old plays can be read back exactly, and a changed one is noticed', () => {
-	const rows = history().filter(row => row.guildId === 'g') as any[];
-	const days = toUpdates(rows).map(({ u }) => ({ ...u.$setOnInsert, plays: u.$addToSet.plays.$each }));
-	assert.equal(days.length, 2);
-	assert.deepEqual(days[0].plays[1], { t: 36_000_001, s: 180_999, e: 500_000 });
-	assert.equal(countMissing(rows, days), 0);
-	days[0].plays[0].t++;
-	assert.equal(countMissing(rows, days), 1);
-});
-
-async function withFolder(t: TestContext, work: (folder: string) => Promise<void>) {
-	t.mock.method(console, 'log', () => {});
-	const folder = mkdtempSync(join(tmpdir(), 'move-plays-'));
-	try {
-		await work(folder);
-	} finally {
-		rmSync(folder, { recursive: true, force: true });
-	}
-}
-
-test('without a mode nothing is written, and a wrong database name stops everything', t =>
-	withFolder(t, async folder => {
-		const { client, log } = fakeDatabase(history());
-		const backupDir = join(folder, 'backups');
-		await movePlays(client, { backupDir });
-		await assert.rejects(movePlays(client, { mode: 'copy', database: 'other', backupDir }), /"music"/);
-		await assert.rejects(movePlays(client, { mode: 'delete-old', database: undefined, backupDir }), /"music"/);
-		assert.deepEqual(log, []);
-		assert.equal(existsSync(backupDir), false);
-	}));
-
-test('the copy keeps new plays, can run twice, and has a readable backup', t =>
-	withFolder(t, async folder => {
-		const { client, days, songs, log } = fakeDatabase(history(), [{ _id: 'h1', trackTitle: 'Nhạc' }]);
-		const options = { mode: 'copy', database: 'music', backupDir: folder } as const;
-		await movePlays(client, options);
-		const [first] = days();
-		first.plays.push({ t: 1, s: 1, l: 1 });
-		const before = structuredClone(days());
-		await new Promise(resolve => setTimeout(resolve, 5)); // The backup files are named after the time.
-		await movePlays(client, options);
-		assert.deepEqual(days(), before);
-		assert.equal(songs().length, 2);
-		assert.ok(!log.some(entry => entry.startsWith('drop')));
-
-		const saved = (name: string) =>
-			gunzipSync(readFileSync(join(folder, readdirSync(folder).find(file => file.startsWith(name))!)))
-				.toString()
-				.trim()
-				.split('\n')
-				.map(line => JSON.parse(line));
-		assert.equal(saved('TrackPlay').length, 6);
-		assert.equal(saved('PlayerHistory')[0].trackTitle, 'Nhạc');
-	}));
-
-test('old tables are deleted only when every play is in the new ones', t =>
-	withFolder(t, async folder => {
-		const { client, days, log } = fakeDatabase(history());
-		const remove = { mode: 'delete-old', database: 'music', backupDir: folder } as const;
-		await assert.rejects(movePlays(client, remove), /plays are not in PlayDay/);
-		await movePlays(client, { ...remove, mode: 'copy' });
-		const lost = days()[0].plays.pop();
-		await assert.rejects(movePlays(client, remove), /1 plays are not in PlayDay/);
-		assert.ok(!log.some(entry => entry.startsWith('drop')));
-		days()[0].plays.push(lost);
-		await movePlays(client, remove);
-		assert.deepEqual(log.slice(-2), ['drop PlayerHistory', 'drop TrackPlay']);
-	}));
-
-test('nothing moves while an older version still saves plays', t =>
-	withFolder(t, async folder => {
-		const { client, log } = fakeDatabase([oldPlay(new Date().toISOString(), null, 1)]);
-		await assert.rejects(movePlays(client, { mode: 'copy', database: 'music', backupDir: folder }), /last 15 minutes/);
-		assert.deepEqual(log, []);
-	}));

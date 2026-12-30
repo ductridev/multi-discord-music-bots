@@ -55,7 +55,6 @@ model Guild {
 
   // Statistics relations
   commandUsage CommandUsage[]
-  trackPlays   TrackPlay[]
 }
 
 model GuildBotConfig {
@@ -190,22 +189,6 @@ model BotStats {
   @@index([clientId, timestamp])
 }
 
-// Older copy of the plays, no longer written. scripts/move-plays.ts removes it.
-model PlayerHistory {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  guildId    String
-  clientId   String
-  trackUrl   String
-  trackTitle String
-  author     String?  // Username who requested
-  authorId   String?  // User ID who requested
-  playedAt   DateTime @default(now())
-  duration   Int // Track duration in ms
-
-  @@index([guildId, playedAt])
-  @@index([clientId, playedAt])
-}
-
 model ApiKey {
   id          String    @id @default(auto()) @map("_id") @db.ObjectId
   key         String    @unique
@@ -307,29 +290,6 @@ model WrappedRecap {
   userId  String
   builtAt DateTime
   data    Json
-}
-
-// Older plays, one row each. Nothing writes here any more: scripts/move-plays.ts moves them to PlayDay.
-model TrackPlay {
-  id            String    @id @default(auto()) @map("_id") @db.ObjectId
-  guildId       String
-  botId         String
-  trackName     String
-  trackUrl      String
-  source        String // youtube, spotify, soundcloud
-  duration      Int // in seconds
-  startedAt     DateTime  @default(now())
-  endedAt       DateTime? // When the track finished/stopped
-  playedBy      String // user who requested
-  listenerCount Int       @default(0) // Number of listeners when track started/ended
-  // Unique identifier for upsert: guildId + botId + trackUrl + startedAt (rounded to second)
-  trackPlayId   String? // Optional unique ID, uses original MongoDB ObjectId for uniqueness
-
-  guild Guild @relation(fields: [guildId], references: [guildId])
-
-  @@index([guildId, startedAt])
-  @@index([trackUrl])
-  @@index([botId, startedAt])
 }
 
 // Temporary Recurring Announcements
