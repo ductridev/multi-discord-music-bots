@@ -275,6 +275,29 @@
 			"now_playing": "Abhi Chal Raha Hai",
 			"track_info": "[{title}]({uri}) - Anurodh karta: <@{requester}>\n\n`{bar}`"
 		},
+		"watch": {
+			"description": "वॉइस चैनल में साथ मिलकर वीडियो देखें 📺",
+			"options": {
+				"link": "वीडियो लिंक या खोज शब्द"
+			},
+			"messages": {
+				"ready": "Watch Together खोलने के लिए बटन दबाएँ, फिर यह लिंक वहाँ पेस्ट करें।",
+				"paused": "संगीत रुका हुआ है; देखने के बाद `/resume` का उपयोग करें 📺",
+				"button": "Watch Together खोलें",
+				"player_ready": "प्लेयर खोलने के लिए बटन दबाएँ। लोड होने पर वीडियो अपने आप शुरू होगा।",
+				"player_button": "प्लेयर खोलें",
+				"queued": "प्लेलिस्ट में जोड़ दिया गया। बारी आने पर यह अपने आप चलेगा।",
+				"pick": "प्लेयर खोलने के लिए बटन दबाएँ, फिर वहाँ खोजें या लिंक पेस्ट करें।"
+			},
+			"errors": {
+				"invalid_link": "यह YouTube वीडियो लिंक नहीं है! https://youtu.be/... जैसा लिंक भेजें 📺",
+				"invite_failed": "यहाँ Watch Together नहीं खुल सका। जाँचें कि मुझे आपके वॉइस चैनल में आमंत्रण बनाने की अनुमति है, फिर दोबारा कोशिश करें।",
+				"unsupported_link": "मैं यह लिंक नहीं चला सकता। समर्थित साइटें: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
+				"unavailable": "वीडियो प्लेयर अभी उपलब्ध नहीं है। कुछ मिनट बाद फिर कोशिश करें।",
+				"busy": "अभी बहुत सारे वीडियो खुले हैं। कुछ मिनट बाद फिर कोशिश करें।",
+				"full": "प्लेलिस्ट भर गई है (50 वीडियो)। पहले कुछ हटाएँ।"
+			}
+		},
 		"pause": {
 			"description": "Mojuda song ko pause karein",
 			"successfully_paused": "Song ko safaltapoorvak pause kar diya गया.",

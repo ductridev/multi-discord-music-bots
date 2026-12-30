@@ -282,6 +282,29 @@
 			"now_playing": "Şu An Çalıyor",
 			"track_info": "[{title}]({uri})- İsteyen: <@{requester}>\n\n{bar}`"
 		},
+		"watch": {
+			"description": "Ses kanalında birlikte video izleyin 📺",
+			"options": {
+				"link": "Video bağlantısı veya aranacak kelime"
+			},
+			"messages": {
+				"ready": "Watch Together'ı açmak için düğmeye tıkla, sonra bu bağlantıyı oraya yapıştır.",
+				"paused": "Müzik duraklatıldı; bitince `/resume` kullan 📺",
+				"button": "Watch Together'ı aç",
+				"player_ready": "Oynatıcıyı açmak için düğmeye tıkla. Video yüklenince kendiliğinden başlar.",
+				"player_button": "Oynatıcıyı aç",
+				"queued": "Oynatma listesine eklendi. Sırası gelince kendiliğinden başlar.",
+				"pick": "Oynatıcıyı açmak için düğmeye tıkla, sonra orada ara veya bağlantı yapıştır."
+			},
+			"errors": {
+				"invalid_link": "Bu bir YouTube video bağlantısı değil! https://youtu.be/... gibi bir bağlantı gönder 📺",
+				"invite_failed": "Watch Together burada açılamadı. Ses kanalında davet oluşturabildiğimi kontrol edip tekrar dene.",
+				"unsupported_link": "Bu bağlantıyı oynatamıyorum. Desteklenen siteler: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
+				"unavailable": "Video oynatıcı şu anda kullanılamıyor. Birkaç dakika sonra tekrar deneyin.",
+				"busy": "Şu anda çok fazla video açık. Birkaç dakika sonra tekrar dene.",
+				"full": "Oynatma listesi dolu (50 video). Önce birkaçını kaldır."
+			}
+		},
 		"pause": {
 			"description": "Mevcut şarkıyı duraklatır.",
 			"successfully_paused": "Şarkı başarıyla duraklatıldı.",

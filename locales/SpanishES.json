@@ -260,6 +260,29 @@
 			"now_playing": "Ahora se está reproduciendo",
 			"track_info": "[{title}]({uri}) - Solicitado por: <@{requester}>\n\n`{bar}`"
 		},
+		"watch": {
+			"description": "Mirad juntos un vídeo en el canal de voz 📺",
+			"options": {
+				"link": "Enlace del vídeo o búsqueda"
+			},
+			"messages": {
+				"ready": "Pulsa el botón para abrir Watch Together y pega allí este enlace.",
+				"paused": "La música está en pausa; usa `/resume` al terminar 📺",
+				"button": "Abrir Watch Together",
+				"player_ready": "Pulsa el botón para abrir el reproductor. El vídeo empieza solo cuando termina de cargar.",
+				"player_button": "Abrir el reproductor",
+				"queued": "Añadido a la lista. Empezará solo cuando le toque.",
+				"pick": "Pulsa el botón para abrir el reproductor y busca un vídeo o pega un enlace."
+			},
+			"errors": {
+				"invalid_link": "¡Eso no es un enlace de vídeo de YouTube! Envía uno como https://youtu.be/... 📺",
+				"invite_failed": "No pude abrir Watch Together aquí. Comprueba que puedo crear invitaciones en tu canal de voz e inténtalo de nuevo.",
+				"unsupported_link": "No puedo reproducir ese enlace. Sitios compatibles: YouTube, TikTok, Facebook, Instagram, Threads, X, Bilibili, Douyin, Pinterest, Snapchat, LinkedIn, Tumblr",
+				"unavailable": "El reproductor de vídeo no está disponible ahora. Inténtalo de nuevo en unos minutos.",
+				"busy": "Hay demasiados vídeos abiertos. Inténtalo de nuevo en unos minutos.",
+				"full": "La lista está llena (50 vídeos). Quita alguno primero."
+			}
+		},
 		"pause": {
 			"description": "Pausa la canción actual",
 			"successfully_paused": "La canción se ha pausado correctamente.",
